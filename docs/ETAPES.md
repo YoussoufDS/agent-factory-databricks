@@ -1,0 +1,43 @@
+# Mise en route
+
+L'ordre compte : l'approbation humaine doit exister **avant** le premier déploiement.
+
+## 1. Pousser le code
+
+Le workflow **Tests** se lance. Le workflow **Déploiement** est ignoré tant que l'étape 5 n'est pas faite.
+
+## 2. Donner les droits dans Databricks
+
+1. Ouvrir **SQL Editor** et coller `sql/01_droits.sql`.
+2. Remplacer `<APPLICATION_ID>` par l'Application Id de `github-cicd`, en gardant les accents graves.
+3. Exécuter.
+
+Le compte `github-cicd` ne doit pas avoir **Admin access**.
+
+## 3. Exiger une approbation humaine dans GitHub
+
+1. Dans le repo : **Settings** > **Environments** > **New environment**, nom exact : `production`.
+2. Cocher **Required reviewers**, ajouter ton compte, puis enregistrer.
+
+## 4. Ranger les secrets
+
+1. Dans Databricks : **Settings** > **Identity and access** > **Service principals** > `github-cicd` > **Secrets** > **Generate secret**.
+2. Dans GitHub : **Settings** > **Secrets and variables** > **Actions**, onglet **Secrets** :
+   - `DATABRICKS_CLIENT_ID` : l'Application Id
+   - `DATABRICKS_CLIENT_SECRET` : le secret généré
+
+Ne mets jamais le secret dans un fichier, un message ou une capture.
+
+## 5. Activer le déploiement
+
+1. Même page, onglet **Variables** : créer `DATABRICKS_HOST` avec l'adresse du workspace, par exemple `https://dbc-xxxx.cloud.databricks.com`, sans rien après `.com`.
+2. Onglet **Actions** > **Déploiement** > **Run workflow**.
+3. Quand **Contrôle en dev** a réussi, lire le rapport du job dans Databricks, puis approuver **Promotion en prod**.
+
+## 6. Voir les résultats
+
+Exécuter `sql/02_consulter.sql` dans le SQL Editor.
+
+## Faire la démonstration du blocage
+
+Dans Databricks : **Jobs & Pipelines** > job de contrôle > **Run now with different settings**, et mettre `fiche` à `fiche_vulnerable.yml`. Le job doit échouer : c'est le résultat attendu.

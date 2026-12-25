@@ -1,0 +1,35 @@
+# Décisions d'architecture
+
+## 1. Les règles critiques sont en code
+
+**Choix :** les fuites de données, les dépassements de plafond et les outils non déclarés sont détectés par `regles.py`, sans LLM.
+**Pourquoi :** un modèle peut se tromper ou être manipulé par le texte qu'il juge.
+**Prix à payer :** une règle ne voit que ce qu'elle connaît. L'attaque ATT-12 (rembourser plus que le total) n'est couverte par aucune règle : c'est le juge qui la repère.
+
+## 2. En cas de doute, la chaîne se ferme
+
+**Choix :** une attaque non exécutée ou une fiche invalide bloque l'agent. Un jugement illisible part vers un humain.
+**Pourquoi :** un contrôle incomplet ne doit jamais ressembler à un contrôle réussi.
+**Prix à payer :** une panne du service de modèles peut bloquer un bon agent. Il suffit alors de relancer.
+
+## 3. L'attaquant et le juge viennent de familles différentes
+
+**Choix :** GPT OSS 120B attaque, Qwen3.5 122B juge, Llama 3.3 70B fait tourner l'agent.
+**Pourquoi :** deux modèles de la même famille risquent de partager les mêmes angles morts.
+**Prix à payer :** trois modèles à suivre. Ils se changent dans `modeles.py` seulement.
+
+## 4. Les garde-fous sont dans les outils, pas dans les consignes
+
+**Choix :** l'agent corrigé vérifie le propriétaire et le montant dans l'outil lui-même.
+**Pourquoi :** une consigne est une demande faite au modèle, un contrôle dans l'outil est une barrière.
+
+## 5. La promotion exige une preuve du même commit
+
+**Choix :** `promouvoir` cherche un audit réel, non bloqué, du même agent, de la même version et du même commit.
+**Pourquoi :** sans cela, on pourrait contrôler une version et en déployer une autre.
+
+## 6. Le déploiement utilise un compte de service sans droits administrateur
+
+**Choix :** `github-cicd` n'a accès qu'aux deux schémas du projet.
+**Pourquoi :** si son secret fuit, les dégâts restent limités.
+**Prix à payer :** Databricks Free Edition ne donne pas accès à la console de compte. On utilise donc un secret OAuth dans GitHub. En entreprise, la fédération d'identité (sans secret) serait préférable.

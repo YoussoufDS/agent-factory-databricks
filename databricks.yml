@@ -1,0 +1,37 @@
+# Declarative Automation Bundle : décrit ce qui est déployé dans Databricks.
+# L'adresse et l'identité viennent des variables d'environnement, jamais de ce fichier.
+bundle:
+  name: agent-factory
+
+include:
+  - resources/*.yml
+
+artifacts:
+  paquet:
+    type: whl
+    path: .
+    build: python -m build --wheel
+
+variables:
+  catalogue:
+    description: Catalogue Unity Catalog du projet
+    default: workspace
+  schema:
+    description: Schéma de l'environnement
+  schema_audit:
+    description: Schéma où lire les preuves d'audit avant une promotion
+    default: agent_factory_dev
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: agent_factory_dev
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: agent_factory_prod

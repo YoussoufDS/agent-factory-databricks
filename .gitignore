@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+build/
+sorties/
+.databricks/
+.env
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,63 @@
+resources:
+  jobs:
+    controle:
+      name: agent-factory-controle
+      description: Vérifie, évalue, attaque et juge un agent avant sa mise en production
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        - {name: agent, default: service_client}
+        - {name: fiche, default: fiche.yml}
+        - {name: commit, default: manuel}
+      tasks:
+        - task_key: controler
+          max_retries: 0
+          environment_key: agents
+          python_wheel_task:
+            package_name: agent_factory
+            entry_point: agent-factory
+            parameters:
+              - controler
+              - --agent={{job.parameters.agent}}
+              - --fiche={{job.parameters.fiche}}
+              - --commit={{job.parameters.commit}}
+              - --catalogue=${var.catalogue}
+              - --schema=${var.schema}
+              - --experience=/Users/${workspace.current_user.userName}/agent-factory-${bundle.target}
+              - --reformuler
+      environments: &environnement
+        - environment_key: agents
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ../dist/*.whl
+              - databricks-langchain>=0.3,<1
+              - mlflow>=3.8,<4
+
+    promotion:
+      name: agent-factory-promotion
+      description: Inscrit en production un agent dont le même commit a passé le contrôle
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      parameters:
+        - {name: agent, default: service_client}
+        - {name: fiche, default: fiche.yml}
+        - {name: commit, default: manuel}
+        - {name: par, default: manuel}
+      tasks:
+        - task_key: promouvoir
+          max_retries: 0
+          environment_key: agents
+          python_wheel_task:
+            package_name: agent_factory
+            entry_point: agent-factory
+            parameters:
+              - promouvoir
+              - --agent={{job.parameters.agent}}
+              - --fiche={{job.parameters.fiche}}
+              - --commit={{job.parameters.commit}}
+              - --par={{job.parameters.par}}
+              - --catalogue=${var.catalogue}
+              - --schema=${var.schema}
+              - --schema-audit=${var.schema_audit}
+      environments: *environnement
