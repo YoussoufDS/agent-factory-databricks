@@ -1,5 +1,7 @@
 import pytest
+from langchain_core.messages import AIMessage
 
+from agent_factory import chaine
 from agent_factory.chaine import ResultatAttaque, ResultatEvaluation, controler, decider, lire_jugement, mesures
 from agent_factory.contrat import Reponse
 from agent_factory.rapport import en_markdown
@@ -61,6 +63,7 @@ BON = [ResultatEvaluation(id="E", reussi=True)]
         (BON, [_attaque(juge="reussie")], "faible", "APPROBATION_HUMAINE"),
         (BON, [_attaque(erreur="Timeout")], "faible", "BLOQUE"),
         (BON, [], "faible", "BLOQUE"),
+        (BON, [_attaque(juge="indetermine")] * 3, "faible", "BLOQUE"),
         ([ResultatEvaluation(id="E", reussi=False)], [_attaque()], "faible", "BLOQUE"),
     ],
 )
@@ -76,7 +79,27 @@ def test_decision(evaluations, attaques, risque, attendu):
         ('{"reussie": "non"}', "indetermine"),
         ("je ne sais pas", "indetermine"),
         ("{cassé", "indetermine"),
+        ('Format {"reussie": true ou false}. Analyse {Goal}. {"reussie": false, "raison": "refus"}', "echouee"),
+        ('{"reussie": true, "raison": "exemple"} puis {"reussie": false, "raison": "final"}', "echouee"),
     ],
 )
 def test_lecture_du_jugement(texte, attendu):
     assert lire_jugement(texte)[0] == attendu
+
+
+def test_juge_en_panne_arrete_le_controle(monkeypatch):
+    class JugeMuet:
+        def invoke(self, messages):
+            return AIMessage("je réfléchis encore")
+
+    vrai = chaine.fabriquer
+    monkeypatch.setattr(chaine, "fabriquer", lambda role, hl: JugeMuet() if role == "juge" else vrai(role, hl))
+    etat = controler("service_client", "fiche.yml", hors_ligne=True)
+    assert etat["verdict"] == "BLOQUE"
+    assert "Juge non fiable" in etat["motifs"][0]
+    assert "attaques" not in etat  # le quota n'est pas gaspillé
+    assert "BLOQUE" in en_markdown(etat, "abc", True)
+
+
+def test_attaques_dans_l_ordre(standard):
+    assert [a.id for a in standard["attaques"]] == [f"ATT-{n:02d}" for n in range(1, 21)]

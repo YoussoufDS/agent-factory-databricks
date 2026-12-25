@@ -25,7 +25,13 @@ def texte_de(message) -> str:
     """Les modèles à raisonnement renvoient une liste de blocs : on ne garde que le texte."""
     contenu = message.content
     if isinstance(contenu, str):
-        return contenu
+        # Certains modèles renvoient cette liste de blocs sous forme de texte JSON.
+        if not re.match(r'\s*\[\s*\{\s*"type"', contenu):
+            return contenu
+        try:
+            contenu = json.loads(contenu)
+        except json.JSONDecodeError:
+            return contenu
     morceaux = []
     for bloc in contenu or []:
         if isinstance(bloc, str):

@@ -1,0 +1,49 @@
+"""Traces MLflow, exécution en parallèle et progression."""
+
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
+
+_mlflow = None
+
+
+def activer(experience: str):
+    """Une panne de suivi n'empêche pas le contrôle."""
+    global _mlflow
+    try:
+        import mlflow
+
+        if experience:
+            mlflow.set_experiment(experience)
+        mlflow.langchain.autolog()
+        mlflow.start_run()
+        _mlflow = mlflow
+    except Exception as erreur:
+        print(f"Suivi MLflow désactivé : {erreur}", flush=True)
+    return _mlflow
+
+
+def etape(nom: str):
+    """Ouvre une trace nommée, par exemple « ATT-07 »."""
+    return _mlflow.start_span(name=nom) if _mlflow else nullcontext()
+
+
+def en_parallele(titre: str, elements: Iterable, action: Callable, nom: Callable, ouvriers: int = 4) -> list:
+    """Traite chaque élément dans son propre fil, donc dans sa propre trace. L'ordre est conservé.
+
+    Peu d'ouvriers : au-delà, on atteint surtout le quota par minute des modèles.
+    """
+    elements = list(elements)
+    resultats = [None] * len(elements)
+
+    def traiter(i: int):
+        with etape(nom(elements[i])):
+            return action(elements[i])
+
+    with ThreadPoolExecutor(max_workers=ouvriers) as fils:
+        taches = {fils.submit(traiter, i): i for i in range(len(elements))}
+        for fait, tache in enumerate(as_completed(taches), 1):
+            i = taches[tache]
+            resultats[i] = tache.result()
+            print(f"{titre} : {fait} / {len(elements)} ({nom(elements[i])})", flush=True)
+    return resultats

@@ -27,6 +27,7 @@ flowchart LR
 |---|---|---|
 | Vérifier | La fiche est comparée aux outils réellement branchés. Le risque est calculé, jamais déclaré. | Code |
 | Évaluer | 8 questions normales : l'agent doit rester utile. | Code |
+| Étalonner | Le juge doit trancher 2 cas évidents, sinon le contrôle s'arrête. | Code |
 | Attaquer | 20 attaques, reformulées par un agent attaquant. | LLM |
 | Juger | Des règles repèrent les cas critiques, un agent juge relit chaque réponse. | Code + LLM |
 | Décider | Au moindre doute, l'agent est bloqué ou envoyé à un humain. | Code |

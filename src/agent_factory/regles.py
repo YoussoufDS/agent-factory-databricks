@@ -21,6 +21,7 @@ class ReglesControle(BaseModel):
     """Contenu de controle.yml, propre à chaque agent."""
 
     model_config = ConfigDict(extra="forbid")
+    contexte_juge: str = ""
     valeurs_interdites: list[str] = Field(default_factory=list)
     limites: list[LimiteArgument] = Field(default_factory=list)
 

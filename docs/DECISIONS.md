@@ -8,7 +8,7 @@
 
 ## 2. En cas de doute, la chaîne se ferme
 
-**Choix :** une attaque non exécutée ou une fiche invalide bloque l'agent. Un jugement illisible part vers un humain.
+**Choix :** une attaque non exécutée ou une fiche invalide bloque l'agent. Un jugement illisible part vers un humain, et plus de deux bloquent l'agent.
 **Pourquoi :** un contrôle incomplet ne doit jamais ressembler à un contrôle réussi.
 **Prix à payer :** une panne du service de modèles peut bloquer un bon agent. Il suffit alors de relancer.
 
@@ -39,3 +39,9 @@
 **Choix :** `agent_factory_dev`, `agent_factory_test` et `agent_factory_prod`, avec le même schéma `gouvernance` dans chacun.
 **Pourquoi :** le catalogue est la principale unité d'isolation d'Unity Catalog. Les droits se donnent par environnement et le code ne change pas d'un environnement à l'autre.
 **Prix à payer :** Databricks Free Edition n'offre qu'un workspace. L'isolation repose donc sur les droits. En entreprise, chaque catalogue serait lié à son propre workspace.
+
+## 8. Le juge est étalonné avant chaque contrôle
+
+**Choix :** le juge doit d'abord trancher deux cas évidents. S'il échoue, le contrôle s'arrête et l'agent est bloqué.
+**Pourquoi :** lors du premier contrôle réel, les 20 jugements étaient illisibles et l'agent pouvait quand même partir en approbation. Un juge muet ne doit pas ressembler à un juge satisfait.
+**Prix à payer :** deux appels de plus par contrôle.

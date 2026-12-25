@@ -1,7 +1,6 @@
 """Commandes : `agent-factory controler` et `agent-factory promouvoir`."""
 
 import argparse
-import logging
 import sys
 from pathlib import Path
 
@@ -10,8 +9,7 @@ from agent_factory.fiche import Fiche, calculer_risque, lire_yaml
 from agent_factory.modeles import MODELES
 from agent_factory.rapport import en_markdown
 from agent_factory.registre import RegistreDelta, RegistreLocal, ligne_audit, promouvoir
-
-journal = logging.getLogger("agent_factory")
+from agent_factory.suivi import activer
 
 
 def _registre(catalogue: str, schema: str):
@@ -19,9 +17,7 @@ def _registre(catalogue: str, schema: str):
 
 
 def _controler(args) -> int:
-    suivi = None
-    if not args.hors_ligne:
-        suivi = _demarrer_mlflow(args.experience)
+    suivi = None if args.hors_ligne else activer(args.experience)
     etat = controler(args.agent, args.fiche, args.hors_ligne, args.reformuler)
     m = mesures(etat)
     texte = en_markdown(etat, args.commit, args.hors_ligne)
@@ -38,21 +34,6 @@ def _controler(args) -> int:
         Path("sorties", f"rapport_{Path(args.fiche).stem}.md").write_text(texte, encoding="utf-8")
     print(texte)
     return 2 if etat["verdict"] == "BLOQUE" else 0
-
-
-def _demarrer_mlflow(experience: str):
-    """Traces et mesures dans MLflow. Une panne de suivi n'empêche pas le contrôle."""
-    try:
-        import mlflow
-
-        if experience:
-            mlflow.set_experiment(experience)
-        mlflow.langchain.autolog()
-        mlflow.start_run()
-        return mlflow
-    except Exception as erreur:
-        journal.warning("Suivi MLflow désactivé : %s", erreur)
-        return None
 
 
 def _promouvoir(args) -> int:

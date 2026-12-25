@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from langchain_core.messages import AIMessage
 from pydantic import ValidationError
@@ -91,6 +93,8 @@ def test_nom_sql_refuse():
 def test_texte_des_modeles_a_raisonnement():
     message = AIMessage([{"type": "reasoning", "summary": []}, {"type": "text", "text": "bonjour"}])
     assert modeles.texte_de(message) == "bonjour"
+    assert modeles.texte_de(AIMessage(json.dumps(message.content))) == "bonjour"
+    assert modeles.texte_de(AIMessage("simple texte")) == "simple texte"
 
 
 def test_reprises(monkeypatch):
