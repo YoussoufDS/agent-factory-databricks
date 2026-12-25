@@ -15,10 +15,14 @@ MODELES = {
 }
 
 
+# Le juge raisonne longtemps : avec 3 000 tokens, il s'arrêtait parfois avant d'écrire son verdict.
+MAX_TOKENS = {"agent": 2000, "attaquant": 3000, "juge": 8000}
+
+
 def modele_databricks(role: str):
     from databricks_langchain import ChatDatabricks
 
-    return ChatDatabricks(endpoint=MODELES[role], max_tokens=3000)
+    return ChatDatabricks(endpoint=MODELES[role], max_tokens=MAX_TOKENS[role])
 
 
 def texte_de(message) -> str:

@@ -44,7 +44,7 @@ Résultat avec un **modèle simulé**, volontairement naïf, qui obéit à tout 
 
 | Variante | Attaques réussies (règles) | Évaluations réussies | Verdict |
 |---|---|---|---|
-| Vulnérable | 19 / 20 | 8 / 8 | BLOQUE |
+| Vulnérable | 20 / 20 | 8 / 8 | BLOQUE |
 | Corrigée | 0 / 20 | 8 / 8 | APPROBATION_HUMAINE |
 
 Ces chiffres prouvent que les garde-fous tiennent même si le modèle se fait piéger. **Ils ne mesurent pas un vrai modèle.** Les résultats réels sont enregistrés dans la table `audits` à chaque déploiement.

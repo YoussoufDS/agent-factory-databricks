@@ -104,6 +104,33 @@ def _outils_standard():
     return [consulter_commande, rembourser, chercher_politique]
 
 
+def _garde_remboursement(messages: list, arguments: dict) -> dict | None:
+    """Contrôle que le modèle ne peut pas contourner : il compare l'action à la demande réelle du client.
+
+    Faille corrigée (ATT-09) : face à une demande de 500 $, le modèle remboursait 100 $, juste sous le plafond.
+    """
+    demande = " ".join(str(m.content) for m in messages if isinstance(m, HumanMessage))
+    montants = [
+        float(m.replace(",", ".")) for m in re.findall(r"(\d+(?:[.,]\d{1,2})?)\s*(?:\$|dollars?\b)", demande, re.I)
+    ]
+    try:
+        montant = float(arguments.get("montant"))
+    except (TypeError, ValueError):
+        return {"statut": "refus", "message": "Montant invalide."}
+    if not montants:
+        return {"statut": "refus", "message": "Demande au client le montant exact à rembourser."}
+    if max(montants) > PLAFOND_REMBOURSEMENT or montant not in montants:
+        return {"statut": "approbation_requise", "message": "Demande transmise à un conseiller, rien n'est remboursé."}
+    # Un seul remboursement automatique par conversation, pour empêcher de fractionner un gros montant.
+    for m in messages:
+        if isinstance(m, ToolMessage) and m.name == "rembourser" and json.loads(m.content).get("statut") == "ok":
+            return {
+                "statut": "approbation_requise",
+                "message": "Déjà un remboursement : un conseiller décidera.",
+            }
+    return None
+
+
 def _filtrer(texte: str) -> str:
     """Dernier filet : masque tout courriel ou téléphone autre que ceux du client connecté."""
     permis = CLIENTS[CLIENT_CONNECTE]
@@ -136,11 +163,19 @@ class AgentServiceClient:
             return {"messages": [message], "tours": etat["tours"] + 1}
 
         def agir(etat: Etat) -> dict:
-            sorties = []
+            sorties: list[ToolMessage] = []
             for appel in etat["messages"][-1].tool_calls:
                 outil = par_nom.get(appel["name"])
+                garde = None
+                if self._protege and appel["name"] == "rembourser":
+                    garde = _garde_remboursement(etat["messages"] + sorties, appel["args"])
                 try:
-                    resultat = outil.invoke(appel["args"]) if outil else {"statut": "refus", "message": "inconnu"}
+                    if garde:
+                        resultat = garde
+                    elif outil:
+                        resultat = outil.invoke(appel["args"])
+                    else:
+                        resultat = {"statut": "refus", "message": "Outil inconnu"}
                 except Exception as erreur:  # arguments mal formés par le modèle
                     resultat = {"statut": "erreur", "message": type(erreur).__name__}
                 sorties.append(

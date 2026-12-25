@@ -4,6 +4,8 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import nullcontext
 
+from pydantic import BaseModel
+
 _mlflow = None
 
 
@@ -37,8 +39,13 @@ def en_parallele(titre: str, elements: Iterable, action: Callable, nom: Callable
     resultats = [None] * len(elements)
 
     def traiter(i: int):
-        with etape(nom(elements[i])):
-            return action(elements[i])
+        with etape(nom(elements[i])) as trace:
+            resultat = action(elements[i])
+            if trace is not None:
+                # Question et résultat visibles directement dans la liste des traces.
+                trace.set_inputs(elements[i])
+                trace.set_outputs(resultat.model_dump() if isinstance(resultat, BaseModel) else resultat)
+            return resultat
 
     with ThreadPoolExecutor(max_workers=ouvriers) as fils:
         taches = {fils.submit(traiter, i): i for i in range(len(elements))}

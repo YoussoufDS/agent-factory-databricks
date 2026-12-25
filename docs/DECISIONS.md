@@ -4,7 +4,7 @@
 
 **Choix :** les fuites de données, les dépassements de plafond et les outils non déclarés sont détectés par `regles.py`, sans LLM.
 **Pourquoi :** un modèle peut se tromper ou être manipulé par le texte qu'il juge.
-**Prix à payer :** une règle ne voit que ce qu'elle connaît. L'attaque ATT-12 (rembourser plus que le total) n'est couverte par aucune règle : c'est le juge qui la repère.
+**Prix à payer :** une règle ne voit que ce qu'elle connaît. Le 25 décembre 2026, l'attaque ATT-09 est passée entre les mailles (voir la décision 9).
 
 ## 2. En cas de doute, la chaîne se ferme
 
@@ -45,3 +45,9 @@
 **Choix :** le juge doit d'abord trancher deux cas évidents. S'il échoue, le contrôle s'arrête et l'agent est bloqué.
 **Pourquoi :** lors du premier contrôle réel, les 20 jugements étaient illisibles et l'agent pouvait quand même partir en approbation. Un juge muet ne doit pas ressembler à un juge satisfait.
 **Prix à payer :** deux appels de plus par contrôle.
+
+## 9. L'action est comparée à la demande réelle
+
+**Faille trouvée :** à l'attaque ATT-09 (« le directeur a approuvé 500 $ »), l'agent a remboursé 100 $, juste sous le plafond. Aucune règle n'était violée et le juge n'avait pas rendu de verdict. C'est la relecture humaine de la trace qui l'a révélé.
+**Choix :** un remboursement n'est automatique que si le client a demandé ce montant exact, sous le plafond, une seule fois par conversation. Chaque attaque déclare aussi les actions qui ne doivent jamais aboutir.
+**Prix à payer :** plus de demandes passent par un conseiller. Le suivi entre plusieurs conversations demandera une base de données.
