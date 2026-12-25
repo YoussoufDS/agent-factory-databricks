@@ -8,9 +8,10 @@ Le workflow **Tests** se lance. Le workflow **Déploiement** est ignoré tant qu
 
 ## 2. Donner les droits dans Databricks
 
-1. Ouvrir **SQL Editor** et coller `sql/01_droits.sql`.
-2. Remplacer `<APPLICATION_ID>` par l'Application Id de `github-cicd`, en gardant les accents graves.
-3. Exécuter.
+1. Dans **Catalog**, créer trois catalogues avec **Default Storage** : `agent_factory_dev`, `agent_factory_test` et `agent_factory_prod`.
+2. Ouvrir **SQL Editor** et coller `sql/01_droits.sql`.
+3. Remplacer `<APPLICATION_ID>` par l'Application Id de `github-cicd`, en gardant les accents graves.
+4. Exécuter.
 
 Le compte `github-cicd` ne doit pas avoir **Admin access**.
 
@@ -32,7 +33,7 @@ Ne mets jamais le secret dans un fichier, un message ou une capture.
 
 1. Même page, onglet **Variables** : créer `DATABRICKS_HOST` avec l'adresse du workspace, par exemple `https://dbc-xxxx.cloud.databricks.com`, sans rien après `.com`.
 2. Onglet **Actions** > **Déploiement** > **Run workflow**.
-3. Quand **Contrôle en dev** a réussi, lire le rapport du job dans Databricks, puis approuver **Promotion en prod**.
+3. Quand **Contrôle en test** a réussi, lire le rapport du job dans Databricks, puis approuver **Promotion en prod**.
 
 ## 6. Voir les résultats
 

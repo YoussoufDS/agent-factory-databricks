@@ -57,7 +57,7 @@ def _demarrer_mlflow(experience: str):
 
 def _promouvoir(args) -> int:
     fiche = Fiche(**lire_yaml(args.agent, args.fiche))
-    source = _registre(args.catalogue, args.schema_audit)
+    source = _registre(args.catalogue_audit, args.schema)
     cible = _registre(args.catalogue, args.schema)
     promouvoir(source, cible, fiche, calculer_risque(fiche), args.commit, args.par)
     print(f"{fiche.agent} {fiche.version} est inscrit en production.")
@@ -71,7 +71,7 @@ def main() -> None:
     commun.add_argument("--fiche", default="fiche.yml")
     commun.add_argument("--commit", default="local")
     commun.add_argument("--catalogue", default="", help="Vide : fichiers locaux. Sinon : tables Delta.")
-    commun.add_argument("--schema", default="agent_factory_dev")
+    commun.add_argument("--schema", default="gouvernance")
     sous = p.add_subparsers(required=True)
 
     c = sous.add_parser("controler", parents=[commun], help="Vérifie, évalue, attaque et juge un agent")
@@ -81,7 +81,7 @@ def main() -> None:
     c.set_defaults(action=_controler)
 
     m = sous.add_parser("promouvoir", parents=[commun], help="Inscrit un agent audité en production")
-    m.add_argument("--schema-audit", default="agent_factory_dev")
+    m.add_argument("--catalogue-audit", default="", help="Catalogue où se trouve la preuve d'audit")
     m.add_argument("--par", default="inconnu")
     m.set_defaults(action=_promouvoir)
 

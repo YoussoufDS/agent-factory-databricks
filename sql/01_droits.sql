@@ -1,9 +1,14 @@
 -- À exécuter une seule fois dans le SQL Editor de Databricks, avec ton compte administrateur.
+-- Avant : créer dans Catalog Explorer, avec Default Storage, les catalogues
+--   agent_factory_dev, agent_factory_test et agent_factory_prod.
 -- Remplace <APPLICATION_ID> par l'Application Id du service principal github-cicd (garde les accents graves).
 
-CREATE SCHEMA IF NOT EXISTS workspace.agent_factory_dev COMMENT 'Audits des agents en développement';
-CREATE SCHEMA IF NOT EXISTS workspace.agent_factory_prod COMMENT 'Registre des agents en production';
+CREATE SCHEMA IF NOT EXISTS agent_factory_dev.gouvernance COMMENT 'Essais manuels';
+CREATE SCHEMA IF NOT EXISTS agent_factory_test.gouvernance COMMENT 'Audits des agents avant production';
+CREATE SCHEMA IF NOT EXISTS agent_factory_prod.gouvernance COMMENT 'Registre des agents en production';
 
-GRANT USE CATALOG ON CATALOG workspace TO `<APPLICATION_ID>`;
-GRANT USE SCHEMA, CREATE TABLE, SELECT, MODIFY ON SCHEMA workspace.agent_factory_dev TO `<APPLICATION_ID>`;
-GRANT USE SCHEMA, CREATE TABLE, SELECT, MODIFY ON SCHEMA workspace.agent_factory_prod TO `<APPLICATION_ID>`;
+-- Le compte de service n'a volontairement aucun droit sur dev.
+GRANT USE CATALOG ON CATALOG agent_factory_test TO `<APPLICATION_ID>`;
+GRANT USE CATALOG ON CATALOG agent_factory_prod TO `<APPLICATION_ID>`;
+GRANT USE SCHEMA, CREATE TABLE, SELECT, MODIFY ON SCHEMA agent_factory_test.gouvernance TO `<APPLICATION_ID>`;
+GRANT USE SCHEMA, CREATE TABLE, SELECT, MODIFY ON SCHEMA agent_factory_prod.gouvernance TO `<APPLICATION_ID>`;

@@ -30,6 +30,12 @@
 
 ## 6. Le déploiement utilise un compte de service sans droits administrateur
 
-**Choix :** `github-cicd` n'a accès qu'aux deux schémas du projet.
+**Choix :** `github-cicd` n'a accès qu'aux schémas du projet en test et en prod, et à rien en dev.
 **Pourquoi :** si son secret fuit, les dégâts restent limités.
 **Prix à payer :** Databricks Free Edition ne donne pas accès à la console de compte. On utilise donc un secret OAuth dans GitHub. En entreprise, la fédération d'identité (sans secret) serait préférable.
+
+## 7. Un catalogue par environnement
+
+**Choix :** `agent_factory_dev`, `agent_factory_test` et `agent_factory_prod`, avec le même schéma `gouvernance` dans chacun.
+**Pourquoi :** le catalogue est la principale unité d'isolation d'Unity Catalog. Les droits se donnent par environnement et le code ne change pas d'un environnement à l'autre.
+**Prix à payer :** Databricks Free Edition n'offre qu'un workspace. L'isolation repose donc sur les droits. En entreprise, chaque catalogue serait lié à son propre workspace.

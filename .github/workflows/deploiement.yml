@@ -20,8 +20,8 @@ env:
   DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
 
 jobs:
-  dev:
-    name: Contrôle en dev
+  test:
+    name: Contrôle en test
     # Tant que DATABRICKS_HOST n'est pas configuré, rien ne se déploie.
     if: github.ref == 'refs/heads/main' && vars.DATABRICKS_HOST != ''
     runs-on: ubuntu-latest
@@ -34,14 +34,14 @@ jobs:
         with:
           version: 1.33.0
       - run: pip install -e ".[dev]" && pytest -q
-      - run: databricks bundle validate -t dev
-      - run: databricks bundle deploy -t dev
+      - run: databricks bundle validate -t test
+      - run: databricks bundle deploy -t test
       - name: Contrôler l'agent avec les vrais modèles
-        run: databricks bundle run controle -t dev --params "commit=$GITHUB_SHA"
+        run: databricks bundle run controle -t test --params "commit=$GITHUB_SHA"
 
   prod:
     name: Promotion en prod
-    needs: dev
+    needs: test
     runs-on: ubuntu-latest
     # Cet environnement GitHub doit exiger une approbation humaine (voir docs/ETAPES.md).
     environment: production

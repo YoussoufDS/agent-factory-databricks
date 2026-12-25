@@ -12,26 +12,37 @@ artifacts:
     path: .
     build: python -m build --wheel
 
+# Un catalogue par environnement, et le même nom de schéma partout.
 variables:
   catalogue:
-    description: Catalogue Unity Catalog du projet
-    default: workspace
+    description: Catalogue Unity Catalog de l'environnement
+  catalogue_audit:
+    description: Catalogue où lire les preuves d'audit avant une promotion
+    default: agent_factory_test
   schema:
-    description: Schéma de l'environnement
-  schema_audit:
-    description: Schéma où lire les preuves d'audit avant une promotion
-    default: agent_factory_dev
+    description: Schéma des audits et du registre
+    default: gouvernance
 
 targets:
+  # Essais manuels d'un développeur, avec sa propre identité.
   dev:
     mode: development
     default: true
     variables:
-      schema: agent_factory_dev
+      catalogue: agent_factory_dev
 
+  # Contrôle automatique, lancé par GitHub avec le compte de service.
+  test:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalogue: agent_factory_test
+
+  # Promotion, après approbation humaine.
   prod:
     mode: production
     workspace:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
-      schema: agent_factory_prod
+      catalogue: agent_factory_prod

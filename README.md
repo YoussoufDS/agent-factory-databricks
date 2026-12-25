@@ -81,7 +81,7 @@ Voir [docs/ETAPES.md](docs/ETAPES.md). Les choix d'architecture sont expliqués 
 ## Limites connues
 
 - L'agent n'est pas encore exposé dans une application : la V1 inscrit la version approuvée au registre.
-- Dev et prod partagent un seul workspace, car Databricks Free Edition n'en offre qu'un.
+- Dev, test et prod ont chacun leur catalogue, mais partagent un seul workspace, car Databricks Free Edition n'en offre qu'un.
 - Vingt attaques forment une base de non-régression, pas une preuve de sécurité.
 - Le juge est un LLM : il peut se tromper. Son accord avec les règles est mesuré à chaque audit.
 - L'identité du client est fixe dans la démonstration. En production, elle viendrait de la session.
