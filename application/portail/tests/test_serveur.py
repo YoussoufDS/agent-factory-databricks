@@ -34,7 +34,9 @@ def test_pages(client):
 
 def test_catalogue(client):
     agents = client.get("/api/agents").json()["agents"]
-    assert [a["id"] for a in agents] == ["service_client", "rh", "analyste", "conformite"]
+    # Les agents ajoutés ensuite apparaissent à la suite, sans changer ce test.
+    assert [a["id"] for a in agents][:4] == ["service_client", "rh", "analyste", "conformite"]
+    assert agents[0]["actions"] == ["rembourser"]
     assert all(a["controle"]["verdict"] != "BLOQUE" for a in agents)
     assert agents[0]["limites"]
 

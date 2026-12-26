@@ -8,7 +8,7 @@ Agent Factory is a small platform that tests, attacks, reviews, approves and dep
 
 ## What is running
 
-One web portal, served with Agent Bricks, hosts four agents.
+One web portal, served with Agent Bricks, hosts the agents.
 
 | Agent | What it does | What it demonstrates |
 |---|---|---|
@@ -44,7 +44,7 @@ flowchart LR
 | Canary | A vulnerable agent goes first. If it is not refused, the whole release stops. | Code |
 | Calibrate | The LLM judge must get two known cases right. | Code |
 | Evaluate | Normal questions: the agent must stay useful. | Code |
-| Attack | 45 attacks across the four agents, rewritten by an attacker model. | LLM |
+| Attack | Every agent has its own attack library, rewritten by an attacker model. | LLM |
 | Judge | Rules catch critical failures, a judge model reviews every answer. | Code + LLM |
 | Compliance | An opinion on Law 25 and OWASP, with sources. It informs, it never approves. | LLM |
 | Approve | Review in the GitHub `production` environment. | Human |
@@ -65,7 +65,9 @@ The platform enforces them between the model and the tool. The action is also co
 
 ## Add an agent
 
-Create a folder in `src/agents_metier/` with an `agent.py` (prompt and tools), a sheet, evaluations, attacks, control rules and a presentation. The platform finds it. No platform code changes.
+Create a folder in `src/agents_metier/` with an `agent.py` (prompt and tools), a sheet, evaluations, attacks, control rules, a presentation and simulation rules for offline tests. The platform finds it. No platform code changes.
+
+This can be done from Databricks: open the repository as a Git folder, add the folder on a branch, deploy the `dev` target and run the control job for that agent only. Merging the pull request starts the real release.
 
 ## Try it locally
 

@@ -99,6 +99,6 @@
 
 ## 18. Un seul portail pour tous les agents
 
-**Choix :** une application sert les quatre agents, avec une mémoire séparée pour chacun. Les dossiers de contrôle sont embarqués au déploiement.
+**Choix :** une application sert tous les agents, avec une mémoire séparée pour chacun. Les dossiers de contrôle sont embarqués au déploiement.
 **Pourquoi :** Databricks Free Edition n'accepte qu'un projet Lakebase et trois applications. Et la preuve affichée correspond toujours à la version servie.
 **Prix à payer :** les agents partagent une identité et sont livrés ensemble : si un seul est bloqué, rien ne part. En entreprise, un agent sensible aurait sa propre application.

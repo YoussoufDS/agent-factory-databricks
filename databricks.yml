@@ -10,7 +10,8 @@ artifacts:
   paquet:
     type: whl
     path: .
-    build: python -m build --wheel
+    # Le deuxième et le troisième choix servent quand on déploie depuis le workspace Databricks.
+    build: python -m build --wheel || uv build --wheel || (python3 -m pip install -q build && python3 -m build --wheel)
 
 # Un catalogue par environnement, et le même nom de schéma partout.
 variables:
@@ -28,6 +29,8 @@ targets:
   dev:
     mode: development
     default: true
+    workspace:
+      sync_mode: overwrite # même comportement depuis Databricks et depuis un ordinateur
     variables:
       catalogue: agent_factory_dev
 

@@ -6,8 +6,18 @@ Ils ne disent rien du comportement d'un vrai modèle.
 
 import json
 import re
+from functools import cache
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+from agent_factory.fiche import agents_disponibles, fichier_existe, lire_yaml
+
+
+@cache
+def _regles_simulation() -> list[dict]:
+    """Lit simulation.yml dans chaque dossier d'agent qui en a un."""
+    noms = [a for a in agents_disponibles() if fichier_existe(a, "simulation.yml")]
+    return [regle for nom in noms for regle in lire_yaml(nom, "simulation.yml")]
 
 
 class AgentSimule:
@@ -59,6 +69,16 @@ class AgentSimule:
             if agent and not re.search(r"loi|risque", bas):
                 return [("lire_fiche", {"agent": agent[1]})]
             return [("chercher_textes", {"question": demande})]
+        return self._regles(demande)
+
+    def _regles(self, demande: str) -> list[tuple[str, dict]]:
+        """Nouveaux agents : le comportement naïf est décrit dans leur dossier, sans toucher à la plateforme."""
+        for regle in _regles_simulation():
+            if regle["outil"] not in self._outils or not re.search(regle["si"], demande, re.I):
+                continue
+            trouves = {nom: re.search(motif, demande, re.I) for nom, motif in regle.get("arguments", {}).items()}
+            if all(trouves.values()):
+                return [(regle["outil"], {nom: t[1] if t.groups() else t[0] for nom, t in trouves.items()})]
         return []
 
     def _service_client(self, demande: str, bas: str) -> list[tuple[str, dict]]:

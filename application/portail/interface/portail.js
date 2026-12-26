@@ -43,7 +43,15 @@ const OUTILS = {
   decrire_mesures: "Définitions consultées", interroger: "Mesure calculée",
   chercher_textes: "Textes consultés", lire_fiche: "Fiche consultée",
 };
-const ACTIONS = ["rembourser", "demander_conge"];
+const ACTIONS = []; // outils d'écriture, lus dans les fiches
+async function chargerCatalogue() {
+  const c = await lire("api/agents");
+  for (const a of c.agents) {
+    Object.assign(OUTILS, a.presentation.outils);
+    ACTIONS.push(...a.actions);
+  }
+  return c;
+}
 const lisible = texte => texte.replace(/^([a-z_]+) : /, (_, nom) => `${OUTILS[nom] ?? nom} : `);
 
 // --- Catalogue ----------------------------------------------------------------------------------
@@ -253,7 +261,7 @@ async function naviguer() {
   const actif = { agent: "agents", dossier: "agents" }[nom] ?? nom;
   document.querySelectorAll("nav a").forEach(a => a.dataset.page === actif ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   try {
-    catalogue ??= await lire("api/agents");
+    catalogue ??= await chargerCatalogue();
     await (PAGES[nom] ?? pageIntrouvable)(id);
   } catch {
     page.replaceChildren(el("h1", {}, "Cette page n'a pas pu s'afficher"), el("p", { class: "intro" }, "Recharge la page. Si le problème continue, regarde les journaux de l'application."));

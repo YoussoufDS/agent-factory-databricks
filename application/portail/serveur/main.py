@@ -117,6 +117,7 @@ def lister_agents() -> JSONResponse:
                 "responsable": f.responsable,
                 "risque": calculer_risque(f),
                 "limites": limites_en_clair(f),
+                "actions": [o.nom for o in f.outils if o.effet == "ecriture"],
                 "presentation": lire_yaml(nom, "presentation.yml"),
                 "controle": preuve
                 and {
