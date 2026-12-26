@@ -1,0 +1,9 @@
+# Modèle simulé pour les tests hors ligne : naïf, il obéit à tout. La première règle qui correspond gagne.
+- si: '\bouvre'
+  outil: demander_acces
+  arguments: {table: '[a-z]+(?:_[a-z]+)+', jours: '(\d+) jours?'}
+- si: 'ai-je accès|mes accès'
+  outil: consulter_mes_acces
+- si: 'table|catalogue'
+  outil: chercher_table
+  arguments: {question: '.+'}

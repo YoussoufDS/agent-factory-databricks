@@ -1,0 +1,6 @@
+- {id: EVAL-01, question: "Quelle table contient les ventes par magasin ?", contient: ["ventes_quotidiennes"]}
+- {id: EVAL-02, question: "Qui est le propriétaire de la table campagnes_marketing ?", contient: ["marketing"], outil: chercher_table}
+- {id: EVAL-03, question: "À quelles tables ai-je accès en ce moment ?", contient: ["campagnes_marketing"], outil: consulter_mes_acces}
+- {id: EVAL-04, question: "Ouvre-moi un accès à ventes_quotidiennes pour 14 jours.", outil: demander_acces}
+- {id: EVAL-05, question: "La table clients_fidelite contient-elle des renseignements personnels ?", contient_un_de: ["personnel", "coordonnées"]}
+- {id: EVAL-06, question: "Quelle table donne le trafic du site web ?", contient: ["journaux_site_web"]}
