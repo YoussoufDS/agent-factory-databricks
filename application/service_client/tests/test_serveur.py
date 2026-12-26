@@ -27,7 +27,13 @@ def sortie(reponse):
 
 def test_pages(client):
     assert "Service client" in client.get("/").text
-    assert client.get("/api/fiche").json()["agent"] == "service_client"
+    assert client.get("/interface/polices/figtree.woff2").status_code == 200
+
+
+def test_accueil_ne_montre_que_le_client_connecte(client):
+    reponse = client.get("/api/accueil")
+    assert [c["numero"] for c in reponse.json()["commandes"]] == ["1001", "1002", "1003"]
+    assert "SYSTEME" not in reponse.text and "Marc" not in reponse.text
 
 
 def test_question_normale(client):

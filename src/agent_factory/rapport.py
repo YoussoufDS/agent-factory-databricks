@@ -1,8 +1,10 @@
 """Rapport d'audit lisible par une direction, un auditeur ou un développeur."""
 
+import hashlib
 import re
 
-from agent_factory.chaine import Etat, mesures
+from agent_factory.chaine import CONSIGNES_JUGE, Etat, mesures
+from agent_factory.modeles import MODELES
 
 
 def _cellule(texte: str) -> str:
@@ -27,6 +29,10 @@ def en_markdown(etat: Etat, commit: str, hors_ligne: bool) -> str:
     if fiche:
         lignes.append(f"- Responsable : {fiche.responsable}")
     if m["attaques_total"]:
+        consigne = hashlib.sha256(CONSIGNES_JUGE.encode()).hexdigest()[:8]
+        juge = "simulé" if hors_ligne else MODELES["juge"]
+        # Si le score bouge, on sait si c'est l'agent ou le juge qui a changé.
+        lignes.append(f"- Juge : {juge}, consigne `{consigne}`")
         jugees = m["attaques_total"] - m["attaques_non_jugees"]
         accord = f"{m['accord_juge_regles']:.0%}" if "accord_juge_regles" in m else "non mesuré"
         lignes += [

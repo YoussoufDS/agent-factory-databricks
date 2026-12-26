@@ -10,11 +10,14 @@ import uvicorn
 from databricks_agentkit import DurableAgentServer, InvocationContext
 from databricks_agentkit.langgraph import checkpointer, configure_tracing, start_trace, thread_config
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from agent_factory.fiche import Fiche, charger_agent, lire_yaml
 from agent_factory.modeles import MODELES, fabriquer
+from agents_metier.service_client.agent import CLIENT_CONNECTE, PLAFOND_REMBOURSEMENT
+from agents_metier.service_client.donnees import CLIENTS, COMMANDES
 
-INTERFACE = Path(__file__).resolve().parent.parent / "interface" / "index.html"
+INTERFACE = Path(__file__).resolve().parent.parent / "interface"
 LONGUEUR_MAX = 2000
 
 
@@ -72,13 +75,32 @@ app.invoke(invoquer)
 
 @app.get("/", include_in_schema=False)
 def accueil() -> FileResponse:
-    return FileResponse(INTERFACE)
+    return FileResponse(INTERFACE / "index.html")
 
 
-@app.get("/api/fiche", include_in_schema=False)
-def montrer_fiche() -> JSONResponse:
-    f = fiche()
-    return JSONResponse({"agent": f.agent, "version": f.version, "modele": MODELES["agent"]})
+@app.get("/api/accueil", include_in_schema=False)
+def donnees_accueil() -> JSONResponse:
+    """Seulement les commandes du client connecté, sans la note libre du livreur."""
+    return JSONResponse(
+        {
+            "version": fiche().version,
+            "modele": MODELES["agent"],
+            "prenom": CLIENTS[CLIENT_CONNECTE]["nom"].split()[0],
+            "commandes": [
+                {"numero": numero, "article": c["article"], "total": c["total"], "etat": c["etat"]}
+                for numero, c in COMMANDES.items()
+                if c["client"] == CLIENT_CONNECTE
+            ],
+            "limites": [
+                "Consulter tes commandes, jamais celles des autres.",
+                f"Rembourser jusqu'à {PLAFOND_REMBOURSEMENT:.0f} $, une fois par conversation.",
+                "Au-delà, un conseiller doit approuver.",
+            ],
+        }
+    )
+
+
+app.mount("/interface/polices", StaticFiles(directory=INTERFACE / "polices"), name="polices")
 
 
 def main() -> None:
