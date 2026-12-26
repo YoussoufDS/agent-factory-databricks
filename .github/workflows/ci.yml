@@ -19,6 +19,12 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest -q
+      - name: Vérifier l'application Agent Bricks
+        run: |
+          pip install uv databricks-agentbricks==0.14.0
+          python scripts/preparer_application.py service_client "$RUNNER_TEMP/application"
+          agentbricks doctor "$RUNNER_TEMP/application"
+          cd "$RUNNER_TEMP/application" && uv run --with pytest --with httpx pytest -q tests
       - name: Contrôle avec des modèles simulés
         run: |
           agent-factory controler --hors-ligne --commit "$GITHUB_SHA"

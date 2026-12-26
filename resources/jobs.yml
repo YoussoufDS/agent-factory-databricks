@@ -44,6 +44,7 @@ resources:
         - {name: fiche, default: fiche.yml}
         - {name: commit, default: manuel}
         - {name: par, default: manuel}
+        - {name: statut, default: approuve}
       tasks:
         - task_key: promouvoir
           max_retries: 0
@@ -57,6 +58,7 @@ resources:
               - --fiche={{job.parameters.fiche}}
               - --commit={{job.parameters.commit}}
               - --par={{job.parameters.par}}
+              - --statut={{job.parameters.statut}}
               - --catalogue=${var.catalogue}
               - --schema=${var.schema}
               - --catalogue-audit=${var.catalogue_audit}

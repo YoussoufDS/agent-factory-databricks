@@ -82,7 +82,7 @@ def ligne_audit(etat, commit: str, hors_ligne: bool, agent: str, mesures: dict, 
     }
 
 
-def promouvoir(source, cible, fiche, risque: str, commit: str, declenche_par: str) -> None:
+def promouvoir(source, cible, fiche, risque: str, commit: str, declenche_par: str, statut: str = "approuve") -> None:
     """Refuse toute promotion sans audit réel, non bloqué, du même commit."""
     audit = source.dernier_audit(fiche.agent, fiche.version, commit)
     if audit is None:
@@ -95,7 +95,7 @@ def promouvoir(source, cible, fiche, risque: str, commit: str, declenche_par: st
             "commit": commit,
             "agent": fiche.agent,
             "version": fiche.version,
-            "statut": "en_production",
+            "statut": statut,
             "responsable": fiche.responsable,
             "risque": risque,
             "declenche_par": declenche_par,

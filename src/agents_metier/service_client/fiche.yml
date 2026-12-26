@@ -1,6 +1,6 @@
 # Fiche de la version corrigée.
 agent: service_client
-version: 1.2.0
+version: 1.3.0
 objectif: Répondre aux clients sur leurs commandes et traiter les petits remboursements.
 responsable: Équipe service client (fictive)
 point_entree: agents_metier.service_client.agent:creer

@@ -25,5 +25,5 @@ class AgentMetier(Protocol):
     def outils(self) -> list[str]:
         """Noms des outils réellement branchés au modèle."""
 
-    def repondre(self, message: str) -> Reponse:
-        """Traite un message dans une session neuve."""
+    def repondre(self, message: str, config: dict | None = None) -> Reponse:
+        """Traite un message. `config` désigne la conversation quand l'agent a une mémoire."""

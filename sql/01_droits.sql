@@ -7,6 +7,10 @@ CREATE SCHEMA IF NOT EXISTS agent_factory_dev.gouvernance COMMENT 'Essais manuel
 CREATE SCHEMA IF NOT EXISTS agent_factory_test.gouvernance COMMENT 'Audits des agents avant production';
 CREATE SCHEMA IF NOT EXISTS agent_factory_prod.gouvernance COMMENT 'Registre des agents en production';
 
+-- Ton compte personnel lit les preuves, mais n'y écrit pas. Remplace <TON_COURRIEL>.
+GRANT SELECT ON SCHEMA agent_factory_test.gouvernance TO `<TON_COURRIEL>`;
+GRANT SELECT ON SCHEMA agent_factory_prod.gouvernance TO `<TON_COURRIEL>`;
+
 -- Le compte de service n'a volontairement aucun droit sur dev.
 GRANT USE CATALOG ON CATALOG agent_factory_test TO `<APPLICATION_ID>`;
 GRANT USE CATALOG ON CATALOG agent_factory_prod TO `<APPLICATION_ID>`;

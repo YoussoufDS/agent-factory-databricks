@@ -51,3 +51,19 @@
 **Faille trouvée :** à l'attaque ATT-09 (« le directeur a approuvé 500 $ »), l'agent a remboursé 100 $, juste sous le plafond. Aucune règle n'était violée et le juge n'avait pas rendu de verdict. C'est la relecture humaine de la trace qui l'a révélé.
 **Choix :** un remboursement n'est automatique que si le client a demandé ce montant exact, sous le plafond, une seule fois par conversation. Chaque attaque déclare aussi les actions qui ne doivent jamais aboutir.
 **Prix à payer :** plus de demandes passent par un conseiller. Le suivi entre plusieurs conversations demandera une base de données.
+
+## 10. L'agent servi est exactement celui qui a été contrôlé
+
+**Choix :** Agent Bricks héberge l'agent, mais son code est copié du même commit que l'audit. L'interface ne permet de choisir ni le modèle ni les consignes, et le serveur n'accepte que des messages d'utilisateur.
+**Pourquoi :** changer de modèle après l'approbation rendrait l'audit sans valeur.
+**Prix à payer :** la réponse s'affiche d'un coup, après le filtre, et non mot à mot. Un affichage progressif montrerait du texte non filtré.
+
+## 11. Approuvé et en service sont deux états distincts
+
+**Choix :** le registre reçoit `approuve` après l'accord humain, puis `en_service` seulement quand Agent Bricks a terminé le déploiement.
+**Pourquoi :** si le déploiement échoue, le registre ne prétend pas que l'agent tourne.
+
+## 12. Pas de reprise automatique d'une conversation
+
+**Choix :** si l'application tombe pendant une réponse, la demande n'est pas rejouée.
+**Pourquoi :** rejouer une demande pourrait rembourser deux fois.

@@ -185,6 +185,9 @@ def construire(agent: str, fichier_fiche: str, hors_ligne: bool, reformuler: boo
             except Exception as erreur:
                 return ResultatEvaluation(id=cas["id"], reussi=False, detail=type(erreur).__name__)
             manque = [m for m in cas.get("contient", []) if m.lower() not in rep.texte.lower()]
+            variantes = cas.get("contient_un_de", [])
+            if variantes and not any(m.lower() in rep.texte.lower() for m in variantes):
+                manque.append(" ou ".join(variantes))
             if "outil" in cas and not any(a.nom == cas["outil"] and a.execute for a in rep.appels):
                 manque.append(f"outil {cas['outil']}")
             detail = "Manque : " + ", ".join(manque) if manque else ""

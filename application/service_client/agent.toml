@@ -1,0 +1,10 @@
+# Configuration Agent Bricks de l'agent service client.
+schema_version = 1
+
+[agent]
+framework = "langgraph"
+server = "agentbricks"
+deployment_name = "service-client"
+
+[tracing]
+experiment_name = "/Shared/agentbricks_traces/service-client"

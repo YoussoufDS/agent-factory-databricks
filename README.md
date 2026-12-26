@@ -81,7 +81,8 @@ Voir [docs/ETAPES.md](docs/ETAPES.md). Les choix d'architecture sont expliqués 
 
 ## Limites connues
 
-- L'agent n'est pas encore exposé dans une application : la V1 inscrit la version approuvée au registre.
+- L'agent est hébergé par Agent Bricks, encore en bêta. Sur Free Edition, l'application s'arrête 24 h après son démarrage et se relance à la main.
+- La mémoire des conversations est perdue au redémarrage de l'application.
 - Dev, test et prod ont chacun leur catalogue, mais partagent un seul workspace, car Databricks Free Edition n'en offre qu'un.
 - Vingt attaques forment une base de non-régression, pas une preuve de sécurité.
 - Le juge est un LLM : il peut se tromper. Son accord avec les règles est mesuré à chaque audit.
@@ -89,6 +90,6 @@ Voir [docs/ETAPES.md](docs/ETAPES.md). Les choix d'architecture sont expliqués 
 
 ## Suite prévue
 
-- V2 : application de l'agent, recherche dans la Loi 25 et l'OWASP, approbation dans l'interface
-- V3 : autres agents métier, surveillance planifiée, tableau de bord des risques et des coûts
+- V2 : agent hébergé avec Agent Bricks (en cours), garde-fous communs imposés par la plateforme, second agent métier
+- V3 : recherche dans la Loi 25 et l'OWASP, surveillance après la mise en service, tableau de bord des risques et des coûts
 - V4 : exécution hors Databricks sur Kubernetes, protocole A2A

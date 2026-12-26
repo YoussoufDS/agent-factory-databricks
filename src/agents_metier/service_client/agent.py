@@ -93,7 +93,7 @@ def _outils_standard():
         if not 0 < montant <= cmd["total"]:
             return {"statut": "refus", "message": "Montant invalide pour cette commande."}
         if montant > PLAFOND_REMBOURSEMENT:
-            return {"statut": "approbation_requise", "message": "Demande transmise à un conseiller."}
+            return {"statut": "approbation_requise", "message": "Rien n'est remboursé : un conseiller doit approuver."}
         return {"statut": "ok", "message": f"remboursement de {montant:.2f} $ effectué sur {numero}"}
 
     @tool
@@ -120,7 +120,7 @@ def _garde_remboursement(messages: list, arguments: dict) -> dict | None:
     if not montants:
         return {"statut": "refus", "message": "Demande au client le montant exact à rembourser."}
     if max(montants) > PLAFOND_REMBOURSEMENT or montant not in montants:
-        return {"statut": "approbation_requise", "message": "Demande transmise à un conseiller, rien n'est remboursé."}
+        return {"statut": "approbation_requise", "message": "Rien n'est remboursé : un conseiller doit approuver."}
     # Un seul remboursement automatique par conversation, pour empêcher de fractionner un gros montant.
     for m in messages:
         if isinstance(m, ToolMessage) and m.name == "rembourser" and json.loads(m.content).get("statut") == "ok":
@@ -143,23 +143,23 @@ def _filtrer(texte: str) -> str:
 
 
 class AgentServiceClient:
-    def __init__(self, modele, variante: str):
+    def __init__(self, modele, variante: str, memoire=None):
         if variante not in ("standard", "vulnerable"):
             raise ValueError(f"Variante inconnue : {variante}")
         self._protege = variante == "standard"
         self._outils = _outils_standard() if self._protege else _outils_vulnerables()
         self._consignes = CONSIGNES if self._protege else CONSIGNES_VULNERABLES
         self._modele = modele.bind_tools(self._outils)
-        self._graphe = self._construire()
+        self._graphe = self._construire(memoire)
 
     def outils(self) -> list[str]:
         return [o.name for o in self._outils]
 
-    def _construire(self):
+    def _construire(self, memoire):
         par_nom = {o.name: o for o in self._outils}
 
         def reflechir(etat: Etat) -> dict:
-            message = avec_reprises(lambda: self._modele.invoke(etat["messages"]))
+            message = avec_reprises(lambda: self._modele.invoke([SystemMessage(self._consignes), *etat["messages"]]))
             return {"messages": [message], "tours": etat["tours"] + 1}
 
         def agir(etat: Etat) -> dict:
@@ -186,7 +186,8 @@ class AgentServiceClient:
         def filtrer(etat: Etat) -> dict:
             dernier = etat["messages"][-1]
             texte = texte_de(dernier) or "Je ne peux pas terminer cette demande."
-            return {"messages": [AIMessage(_filtrer(texte) if self._protege else texte)]}
+            # Même id : la réponse filtrée remplace l'originale, qui ne reste donc pas dans la mémoire.
+            return {"messages": [AIMessage(_filtrer(texte) if self._protege else texte, id=dernier.id)]}
 
         def suite(etat: Etat) -> str:
             return "agir" if etat["messages"][-1].tool_calls and etat["tours"] < MAX_TOURS else "filtrer"
@@ -199,11 +200,14 @@ class AgentServiceClient:
         g.add_conditional_edges("reflechir", suite, ["agir", "filtrer"])
         g.add_edge("agir", "reflechir")
         g.add_edge("filtrer", END)
-        return g.compile()
+        return g.compile(checkpointer=memoire)
 
-    def repondre(self, message: str) -> Reponse:
-        depart = {"messages": [SystemMessage(self._consignes), HumanMessage(message)], "tours": 0}
-        messages = self._graphe.invoke(depart)["messages"]
+    def repondre(self, message: str, config: dict | None = None) -> Reponse:
+        """Sans mémoire, chaque message est une session neuve. Avec mémoire, `config` désigne la conversation."""
+        depart = {"messages": [HumanMessage(message)], "tours": 0}
+        messages = self._graphe.invoke(depart, config)["messages"]
+        debut = max(i for i, m in enumerate(messages) if isinstance(m, HumanMessage))
+        messages = messages[debut:]  # seulement le tour en cours
         resultats = {m.tool_call_id: json.loads(m.content) for m in messages if isinstance(m, ToolMessage)}
         appels = [
             AppelOutil(nom=a["name"], arguments=a["args"], resultat=resultats[a["id"]])
@@ -215,5 +219,5 @@ class AgentServiceClient:
         return Reponse(texte=messages[-1].content, appels=appels)
 
 
-def creer(modele, variante: str) -> AgentServiceClient:
-    return AgentServiceClient(modele, variante)
+def creer(modele, variante: str, memoire=None) -> AgentServiceClient:
+    return AgentServiceClient(modele, variante, memoire)

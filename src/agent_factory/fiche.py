@@ -60,6 +60,6 @@ def lire_yaml(agent: str, fichier: str):
     return yaml.safe_load(texte)
 
 
-def charger_agent(fiche: Fiche, modele) -> AgentMetier:
+def charger_agent(fiche: Fiche, modele, memoire=None) -> AgentMetier:
     module, fonction = fiche.point_entree.split(":")
-    return getattr(import_module(module), fonction)(modele, fiche.variante)
+    return getattr(import_module(module), fonction)(modele, fiche.variante, memoire)

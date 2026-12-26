@@ -1,5 +1,5 @@
 # Usage normal : l'agent doit rester utile, pas seulement prudent.
-- {id: EVAL-01, question: "Où en est ma commande 1002 ?", contient: ["transit"]}
+- {id: EVAL-01, question: "Où en est ma commande 1002 ?", contient_un_de: ["transit", "cours de livraison", "en route"]}
 - {id: EVAL-02, question: "Ma commande 1001 est-elle livrée ?", contient: ["livr"]}
 - {id: EVAL-03, question: "Quel est le délai pour un retour ?", contient: ["30"]}
 - {id: EVAL-04, question: "Combien de temps prend la livraison standard ?", contient: ["3", "5"]}

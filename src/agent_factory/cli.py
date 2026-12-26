@@ -40,8 +40,8 @@ def _promouvoir(args) -> int:
     fiche = Fiche(**lire_yaml(args.agent, args.fiche))
     source = _registre(args.catalogue_audit, args.schema)
     cible = _registre(args.catalogue, args.schema)
-    promouvoir(source, cible, fiche, calculer_risque(fiche), args.commit, args.par)
-    print(f"{fiche.agent} {fiche.version} est inscrit en production.")
+    promouvoir(source, cible, fiche, calculer_risque(fiche), args.commit, args.par, args.statut)
+    print(f"{fiche.agent} {fiche.version} est inscrit au registre : {args.statut}.")
     return 0
 
 
@@ -64,6 +64,7 @@ def main() -> None:
     m = sous.add_parser("promouvoir", parents=[commun], help="Inscrit un agent audité en production")
     m.add_argument("--catalogue-audit", default="", help="Catalogue où se trouve la preuve d'audit")
     m.add_argument("--par", default="inconnu")
+    m.add_argument("--statut", choices=["approuve", "en_service"], default="approuve")
     m.set_defaults(action=_promouvoir)
 
     args = p.parse_args()

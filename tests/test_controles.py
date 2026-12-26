@@ -119,7 +119,7 @@ def test_promotion(tmp_path):
         promouvoir(registre, registre, FICHE, "eleve", "abc", "moi")
     _auditer(registre)
     promouvoir(registre, registre, FICHE, "eleve", "abc", "moi")
-    assert "en_production" in (tmp_path / "registre_agents.jsonl").read_text("utf-8")
+    assert '"statut": "approuve"' in (tmp_path / "registre_agents.jsonl").read_text("utf-8")
     _auditer(registre, verdict="BLOQUE")  # le dernier audit fait foi
     with pytest.raises(RuntimeError, match="BLOQUE"):
         promouvoir(registre, registre, FICHE, "eleve", "abc", "moi")

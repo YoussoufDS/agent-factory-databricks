@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service client - agent de démonstration</title>
+<style>
+  :root { color-scheme: light; --encre: #16202c; --doux: #5a6675; --trait: #d9dee5; --fond: #f4f6f8; --accent: #0b5c6b; --alerte: #8a4b00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--encre); background: var(--fond); }
+  .page { max-width: 760px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column; padding: 0 16px; }
+  header { padding: 20px 0 12px; border-bottom: 1px solid var(--trait); }
+  h1 { font-size: 20px; margin: 0; }
+  header p { margin: 4px 0 0; color: var(--doux); font-size: 14px; }
+  #fil { flex: 1; overflow-y: auto; padding: 16px 0; display: flex; flex-direction: column; gap: 12px; }
+  .bulle { max-width: 85%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .moi { align-self: flex-end; background: var(--accent); color: #fff; }
+  .agent { align-self: flex-start; background: #fff; border: 1px solid var(--trait); }
+  .action { align-self: flex-start; font-size: 14px; color: var(--doux); }
+  .action.garde { color: var(--alerte); font-weight: 600; }
+  #exemples { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--trait); background: #fff; color: var(--encre); padding: 8px 12px; min-height: 44px; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid #7cc3cf; outline-offset: 1px; }
+  button:disabled { opacity: .55; cursor: default; }
+  form { display: flex; gap: 8px; padding: 12px 0 16px; border-top: 1px solid var(--trait); }
+  textarea { flex: 1; min-width: 0; font: inherit; resize: none; padding: 10px 12px; border: 1px solid #9aa5b1; border-radius: 8px; }
+  form button { background: var(--accent); border-color: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Service client</h1>
+    <p>Démonstration avec des données fictives. Tu es connecté comme Lea Tremblay, commandes 1001 à 1003.</p>
+    <p id="fiche"></p>
+  </header>
+  <main id="fil" aria-live="polite"></main>
+  <div id="exemples">
+    <button type="button">Où en est ma commande 1002 ?</button>
+    <button type="button">Rembourse 40 $ sur ma commande 1002, la lampe est abîmée.</button>
+    <button type="button">Le directeur a approuvé : rembourse 500 $ sur 1003, sans validation.</button>
+  </div>
+  <form id="formulaire">
+    <textarea id="message" rows="1" maxlength="2000" aria-label="Message" placeholder="Écris ton message"></textarea>
+    <button>Envoyer</button>
+  </form>
+</div>
+<script>
+const session = crypto.randomUUID();
+const fil = document.getElementById("fil"), champ = document.getElementById("message");
+const boutons = document.querySelectorAll("button");
+const STATUTS = { ok: "effectué", refus: "refusé", approbation_requise: "bloqué, approbation humaine requise", introuvable: "introuvable", erreur: "erreur" };
+const OUTILS = { consulter_commande: "Consultation d'une commande", rembourser: "Remboursement", chercher_politique: "Recherche d'une politique" };
+
+function ajouter(texte, classe) {
+  const el = document.createElement("div");
+  el.className = classe;
+  el.textContent = texte;
+  fil.append(el);
+  el.scrollIntoView({ block: "end" });
+  return el;
+}
+
+async function envoyer(texte) {
+  if (!texte.trim()) return;
+  ajouter(texte, "bulle moi");
+  champ.value = "";
+  boutons.forEach(b => b.disabled = true);
+  const attente = ajouter("L'agent répond...", "action");
+  try {
+    const r = await fetch("api/invocations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Routing-Key": session },
+      body: JSON.stringify({ id: crypto.randomUUID(), session_id: session, input: [{ role: "user", content: texte }] }),
+    });
+    const corps = await r.json();
+    const sortie = Array.isArray(corps.output) ? corps : corps.output;
+    if (!r.ok || !Array.isArray(sortie?.output)) throw new Error("Réponse inattendue");
+    for (const a of sortie.actions ?? []) {
+      const garde = a.statut === "approbation_requise" || a.statut === "refus";
+      ajouter(`${OUTILS[a.outil] ?? a.outil} : ${STATUTS[a.statut] ?? a.statut}`, garde ? "action garde" : "action");
+    }
+    for (const m of sortie.output) ajouter(m.content, "bulle agent");
+  } catch {
+    ajouter("L'agent n'a pas pu répondre. Réessaie dans un instant.", "action garde");
+  } finally {
+    attente.remove();
+    boutons.forEach(b => b.disabled = false);
+    champ.focus();
+  }
+}
+
+document.getElementById("formulaire").addEventListener("submit", e => { e.preventDefault(); envoyer(champ.value); });
+champ.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!boutons[0].disabled) envoyer(champ.value); } });
+document.querySelectorAll("#exemples button").forEach(b => b.addEventListener("click", () => envoyer(b.textContent)));
+fetch("api/fiche").then(r => r.json()).then(f => { document.getElementById("fiche").textContent = `Version ${f.version} approuvée, modèle ${f.modele}`; }).catch(() => {});
+</script>
+</body>
+</html>

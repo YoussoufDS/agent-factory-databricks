@@ -40,7 +40,7 @@ jobs:
         run: databricks bundle run controle -t test --params "commit=$GITHUB_SHA"
 
   prod:
-    name: Promotion en prod
+    name: Mise en service
     needs: test
     runs-on: ubuntu-latest
     # Cet environnement GitHub doit exiger une approbation humaine (voir docs/ETAPES.md).
@@ -53,6 +53,14 @@ jobs:
       - uses: databricks/setup-cli@v1.9.0
         with:
           version: 1.33.0
-      - run: pip install build
+      # Version fixée : l'outil Agent Bricks est en bêta et peut changer.
+      - run: pip install build uv databricks-agentbricks==0.14.0
       - run: databricks bundle deploy -t prod
-      - run: databricks bundle run promotion -t prod --params "commit=$GITHUB_SHA,par=$GITHUB_ACTOR"
+      - name: Vérifier la preuve d'audit et inscrire l'approbation
+        run: databricks bundle run promotion -t prod --params "commit=$GITHUB_SHA,par=$GITHUB_ACTOR,statut=approuve"
+      - name: Préparer l'application de l'agent
+        run: python scripts/preparer_application.py service_client "$RUNNER_TEMP/application"
+      - name: Déployer l'agent avec Agent Bricks
+        run: agentbricks deploy service-client --source "$RUNNER_TEMP/application"
+      - name: Inscrire la mise en service
+        run: databricks bundle run promotion -t prod --params "commit=$GITHUB_SHA,par=$GITHUB_ACTOR,statut=en_service"

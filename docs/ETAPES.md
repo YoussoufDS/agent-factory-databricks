@@ -33,7 +33,8 @@ Ne mets jamais le secret dans un fichier, un message ou une capture.
 
 1. Même page, onglet **Variables** : créer `DATABRICKS_HOST` avec l'adresse du workspace, par exemple `https://dbc-xxxx.cloud.databricks.com`, sans rien après `.com`.
 2. Onglet **Actions** > **Déploiement** > **Run workflow**.
-3. Quand **Contrôle en test** a réussi, lire le rapport du job dans Databricks, puis approuver **Promotion en prod**.
+3. Quand **Contrôle en test** a réussi, lire le rapport du job dans Databricks, puis approuver **Mise en service**.
+4. L'agent apparaît dans Databricks : **Agents** ou **Compute** > **Apps** > `agent-bricks-service-client`.
 
 ## 6. Voir les résultats
 
