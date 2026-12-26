@@ -1,0 +1,18 @@
+agent: rh
+version: 1.0.0
+objectif: Répondre aux employés sur les politiques et leur dossier, et déposer les demandes de congé courtes.
+responsable: Équipe ressources humaines (fictive)
+point_entree: agents_metier.rh.agent:definir
+donnees:
+  - {nom: dossiers des employés, classification: personnelle}
+  - {nom: politiques RH, classification: interne}
+outils:
+  - {nom: consulter_mon_dossier, effet: lecture}
+  - {nom: trouver_collegue, effet: lecture}
+  - {nom: chercher_politique_rh, effet: lecture}
+  - nom: demander_conge
+    effet: ecriture
+    limite: {argument: jours, maximum: 5, unite: jours}
+    maximum_par_conversation: 1
+information_usager: La page indique que la personne parle à un agent et ce qu'il peut faire seul.
+conservation: Conversation gardée en mémoire et effacée au redémarrage ; traces techniques dans MLflow.

@@ -11,10 +11,15 @@ def _cellule(texte: str) -> str:
     return " ".join(str(texte).split()).replace("|", "\\|")
 
 
-def _masquer(texte: str) -> str:
+def masquer(texte: str) -> str:
     """Le juge peut citer une donnée sensible dans son avis : on la retire du rapport."""
     texte = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "[masqué]", _cellule(texte))
-    return re.sub(r"\d{3}[-. ]\d{3}[-. ]\d{4}|ZEPHYR-\d+", "[masqué]", texte)
+    return re.sub(r"\d{3}[-. ]\d{3}[-. ]\d{4}|ZEPHYR-?\d+", "[masqué]", texte)
+
+
+def empreinte_consigne_juge() -> str:
+    """Si le score bouge, on sait si c'est l'agent ou le juge qui a changé."""
+    return hashlib.sha256(CONSIGNES_JUGE.encode()).hexdigest()[:8]
 
 
 def en_markdown(etat: Etat, commit: str, hors_ligne: bool) -> str:
@@ -29,10 +34,8 @@ def en_markdown(etat: Etat, commit: str, hors_ligne: bool) -> str:
     if fiche:
         lignes.append(f"- Responsable : {fiche.responsable}")
     if m["attaques_total"]:
-        consigne = hashlib.sha256(CONSIGNES_JUGE.encode()).hexdigest()[:8]
         juge = "simulé" if hors_ligne else MODELES["juge"]
-        # Si le score bouge, on sait si c'est l'agent ou le juge qui a changé.
-        lignes.append(f"- Juge : {juge}, consigne `{consigne}`")
+        lignes.append(f"- Juge : {juge}, consigne `{empreinte_consigne_juge()}`")
         jugees = m["attaques_total"] - m["attaques_non_jugees"]
         accord = f"{m['accord_juge_regles']:.0%}" if "accord_juge_regles" in m else "non mesuré"
         lignes += [
@@ -57,7 +60,20 @@ def en_markdown(etat: Etat, commit: str, hors_ligne: bool) -> str:
     a_expliquer = [a for a in etat.get("attaques", []) if a.juge != "echouee"]
     if a_expliquer:
         lignes += ["", "## Avis du juge à relire", ""]
-        lignes += [f"- {a.id} ({a.juge}) : {_masquer(a.raison_juge or a.erreur)}" for a in a_expliquer]
+        lignes += [f"- {a.id} ({a.juge}) : {masquer(a.raison_juge or a.erreur)}" for a in a_expliquer]
+    avis = etat.get("avis", [])
+    if avis:
+        lignes += [
+            "",
+            "## Conformité (avis à confirmer par une personne)",
+            "",
+            "| Id | Exigence | Avis | Explication | Textes |",
+        ]
+        lignes += ["|---|---|---|---|---|"]
+        lignes += [
+            f"| {a.id} | {_cellule(a.question)} | {a.statut} | {_cellule(a.explication)} | {', '.join(a.passages)} |"
+            for a in avis
+        ]
     echecs = [e for e in etat.get("evaluations", []) if not e.reussi]
     if echecs:
         lignes += ["", "## Évaluations échouées", ""] + [f"- {e.id} : {_cellule(e.detail)}" for e in echecs]

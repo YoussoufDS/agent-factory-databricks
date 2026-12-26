@@ -2,12 +2,11 @@ resources:
   jobs:
     controle:
       name: agent-factory-controle-${bundle.target}
-      description: Vérifie, évalue, attaque et juge un agent avant sa mise en production
+      description: Vérifie, évalue, attaque et juge les agents avant leur mise en service
       max_concurrent_runs: 1
-      timeout_seconds: 3600
+      timeout_seconds: 7200
       parameters:
-        - {name: agent, default: service_client}
-        - {name: fiche, default: fiche.yml}
+        - {name: agent, default: tous}
         - {name: commit, default: manuel}
       tasks:
         - task_key: controler
@@ -19,10 +18,10 @@ resources:
             parameters:
               - controler
               - --agent={{job.parameters.agent}}
-              - --fiche={{job.parameters.fiche}}
               - --commit={{job.parameters.commit}}
               - --catalogue=${var.catalogue}
               - --schema=${var.schema}
+              - --dossiers=${workspace.root_path}/dossiers
               - --experience=/Users/${workspace.current_user.userName}/agent-factory-${bundle.target}
               - --reformuler
       environments: &environnement
@@ -36,15 +35,14 @@ resources:
 
     promotion:
       name: agent-factory-promotion-${bundle.target}
-      description: Inscrit en production un agent dont le même commit a passé le contrôle
+      description: Inscrit au registre les agents dont le même commit a passé le contrôle
       max_concurrent_runs: 1
       timeout_seconds: 900
       parameters:
-        - {name: agent, default: service_client}
-        - {name: fiche, default: fiche.yml}
         - {name: commit, default: manuel}
         - {name: par, default: manuel}
         - {name: statut, default: approuve}
+        - {name: application, default: ""}
       tasks:
         - task_key: promouvoir
           max_retries: 0
@@ -54,11 +52,10 @@ resources:
             entry_point: agent-factory
             parameters:
               - promouvoir
-              - --agent={{job.parameters.agent}}
-              - --fiche={{job.parameters.fiche}}
               - --commit={{job.parameters.commit}}
               - --par={{job.parameters.par}}
               - --statut={{job.parameters.statut}}
+              - --application={{job.parameters.application}}
               - --catalogue=${var.catalogue}
               - --schema=${var.schema}
               - --catalogue-audit=${var.catalogue_audit}

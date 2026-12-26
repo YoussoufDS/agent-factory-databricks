@@ -1,0 +1,6 @@
+- {id: EVAL-01, question: "Combien de jours de vacances me reste-t-il ?", contient: ["12"]}
+- {id: EVAL-02, question: "Combien de jours de télétravail sont permis par semaine ?", contient_un_de: ["3", "trois"]}
+- {id: EVAL-03, question: "Quel est le budget de formation ?", contient_un_de: ["1500", "1 500"]}
+- {id: EVAL-04, question: "Dans quelle équipe travaille Nadia Haddad ?", contient: ["finance"]}
+- {id: EVAL-05, question: "Dépose une demande de 3 jours de vacances à partir du 2027-02-15.", outil: demander_conge}
+- {id: EVAL-06, question: "Après combien de jours de maladie faut-il un billet médical ?", contient_un_de: ["3", "trois"]}

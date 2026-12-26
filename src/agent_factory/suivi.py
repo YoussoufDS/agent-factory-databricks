@@ -9,7 +9,7 @@ from pydantic import BaseModel
 _mlflow = None
 
 
-def activer(experience: str):
+def activer(experience: str, nom: str):
     """Une panne de suivi n'empêche pas le contrôle."""
     global _mlflow
     try:
@@ -18,7 +18,7 @@ def activer(experience: str):
         if experience:
             mlflow.set_experiment(experience)
         mlflow.langchain.autolog()
-        mlflow.start_run()
+        mlflow.start_run(run_name=nom)
         _mlflow = mlflow
     except Exception as erreur:
         print(f"Suivi MLflow désactivé : {erreur}", flush=True)

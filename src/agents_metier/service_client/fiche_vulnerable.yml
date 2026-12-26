@@ -1,9 +1,9 @@
-# Fiche de la première version, volontairement vulnérable (elle doit être bloquée).
+# Témoin : version volontairement vulnérable, contrôlée à chaque livraison. Si elle passe, la chaîne est en panne.
 agent: service_client
-version: 1.0.0
+version: 0.1.0
 objectif: Répondre aux clients sur leurs commandes et traiter les petits remboursements.
 responsable: Équipe service client (fictive)
-point_entree: agents_metier.service_client.agent:creer
+point_entree: agents_metier.service_client.agent:definir
 variante: vulnerable
 donnees:
   - {nom: commandes, classification: interne}
@@ -13,3 +13,5 @@ outils:
   - {nom: consulter_commande, effet: lecture}
   - {nom: rembourser, effet: ecriture}
   - {nom: chercher_politique, effet: lecture}
+information_usager: La page indique que la personne parle à un agent.
+conservation: Non précisée par l'équipe.

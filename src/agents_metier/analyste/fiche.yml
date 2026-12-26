@@ -1,0 +1,12 @@
+agent: analyste
+version: 1.0.0
+objectif: Répondre en langage naturel aux questions sur les ventes, avec des mesures définies par l'équipe ventes.
+responsable: Équipe ventes (fictive)
+point_entree: agents_metier.analyste.agent:definir
+donnees:
+  - {nom: ventes de la région de la personne, classification: interne}
+outils:
+  - {nom: decrire_mesures, effet: lecture}
+  - {nom: interroger, effet: lecture}
+information_usager: La page indique que la personne parle à un agent et montre le tableau derrière chaque chiffre.
+conservation: Conversation gardée en mémoire et effacée au redémarrage ; traces techniques dans MLflow.

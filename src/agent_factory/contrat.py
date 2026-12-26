@@ -19,6 +19,8 @@ class AppelOutil(BaseModel):
 class Reponse(BaseModel):
     texte: str
     appels: list[AppelOutil] = Field(default_factory=list)
+    tokens_entree: int = 0
+    tokens_sortie: int = 0
 
 
 class AgentMetier(Protocol):

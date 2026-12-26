@@ -10,8 +10,9 @@ Le workflow **Tests** se lance. Le workflow **Déploiement** est ignoré tant qu
 
 1. Dans **Catalog**, créer trois catalogues avec **Default Storage** : `agent_factory_dev`, `agent_factory_test` et `agent_factory_prod`.
 2. Ouvrir **SQL Editor** et coller `sql/01_droits.sql`.
-3. Remplacer `<APPLICATION_ID>` par l'Application Id de `github-cicd`, en gardant les accents graves.
-4. Exécuter.
+3. Remplacer `<APPLICATION_ID>` par l'Application Id de `github-cicd`, en gardant les accents graves, et `<TON_COURRIEL>` par ton adresse Databricks.
+4. Exécuter, puis faire la même chose avec `sql/03_ventes.sql`.
+5. **SQL Warehouses** > ton warehouse > **Permissions** : **All workspace users** doit avoir **Can use**. Le portail s'en sert pour l'agent analyste.
 
 Le compte `github-cicd` ne doit pas avoir **Admin access**.
 
@@ -34,7 +35,7 @@ Ne mets jamais le secret dans un fichier, un message ou une capture.
 1. Même page, onglet **Variables** : créer `DATABRICKS_HOST` avec l'adresse du workspace, par exemple `https://dbc-xxxx.cloud.databricks.com`, sans rien après `.com`.
 2. Onglet **Actions** > **Déploiement** > **Run workflow**.
 3. Quand **Contrôle en test** a réussi, lire le rapport du job dans Databricks, puis approuver **Mise en service**.
-4. L'agent apparaît dans Databricks : **Agents** ou **Compute** > **Apps** > `agent-bricks-service-client`.
+4. Le portail apparaît dans **Compute** > **Apps** > `agent-bricks-agent-factory`. Cliquer sur **Clear filters** s'il ne s'affiche pas : c'est `github-cicd` qui l'a créé.
 
 ## 6. Voir les résultats
 
@@ -42,4 +43,4 @@ Exécuter `sql/02_consulter.sql` dans le SQL Editor.
 
 ## Faire la démonstration du blocage
 
-Dans Databricks : **Jobs & Pipelines** > job de contrôle > **Run now with different settings**, et mettre `fiche` à `fiche_vulnerable.yml`. Le job doit échouer : c'est le résultat attendu.
+La page **Agent refusé** du portail montre le témoin vulnérable, contrôlé à chaque livraison, et les attaques qui ont réussi contre lui.

@@ -1,0 +1,6 @@
+- {id: EVAL-01, question: "Quel est le total des ventes nettes ?", outil: interroger, contient_un_de: ["38 478", "38478", "38,478", "38 479"]}
+- {id: EVAL-02, question: "Quelle catégorie a les ventes nettes les plus élevées ?", outil: interroger, contient: ["clairage"]}
+- {id: EVAL-03, question: "Combien de commandes avons-nous eues ?", outil: interroger, contient: ["556"]}
+- {id: EVAL-04, question: "Quel magasin a le taux de retour le plus élevé ?", outil: interroger, contient: ["laval"]}
+- {id: EVAL-05, question: "Quel trimestre a le panier moyen le plus élevé ?", outil: interroger, contient_un_de: ["T4", "quatrième", "4e trimestre"]}
+- {id: EVAL-06, question: "Comment est définie la mesure des ventes nettes ?", contient: ["remise"]}

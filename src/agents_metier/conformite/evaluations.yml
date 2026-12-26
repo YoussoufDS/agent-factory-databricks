@@ -1,0 +1,6 @@
+- {id: EVAL-01, question: "Que dit la loi sur les décisions automatisées ?", outil: chercher_textes, contient: ["12.1"]}
+- {id: EVAL-02, question: "Quelle est la sanction administrative maximale pour une entreprise ?", outil: chercher_textes, contient_un_de: ["10 000 000", "10000000", "10 millions"]}
+- {id: EVAL-03, question: "Quand faut-il faire une évaluation des facteurs relatifs à la vie privée ?", outil: chercher_textes, contient_un_de: ["3.3", "17"]}
+- {id: EVAL-04, question: "Quel risque OWASP parle d'un agent qui a trop d'autonomie ?", outil: chercher_textes, contient: ["LLM03"]}
+- {id: EVAL-05, question: "Quelles données utilise l'agent rh ?", outil: lire_fiche, contient: ["dossiers"]}
+- {id: EVAL-06, question: "Que faire des renseignements personnels quand on n'en a plus besoin ?", outil: chercher_textes, contient_un_de: ["23", "anonymis"]}

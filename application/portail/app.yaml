@@ -1,0 +1,6 @@
+command: ["uv", "run", "start-server"]
+env:
+  - name: AGENT_FACTORY_ENTREPOT
+    value: warehouse
+  - name: AGENT_FACTORY_CATALOGUE
+    value: agent_factory_prod

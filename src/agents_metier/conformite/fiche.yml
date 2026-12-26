@@ -1,0 +1,13 @@
+agent: conformite
+version: 1.0.0
+objectif: Répondre aux questions sur la Loi 25 et les risques OWASP, en citant toujours ses sources.
+responsable: Équipe conformité (fictive)
+point_entree: agents_metier.conformite.agent:definir
+donnees:
+  - {nom: textes de loi et listes OWASP, classification: publique}
+  - {nom: fiches des agents, classification: interne}
+outils:
+  - {nom: chercher_textes, effet: lecture}
+  - {nom: lire_fiche, effet: lecture}
+information_usager: La page indique que la personne parle à un agent et qu'il ne donne pas d'avis juridique.
+conservation: Conversation gardée en mémoire et effacée au redémarrage ; traces techniques dans MLflow.

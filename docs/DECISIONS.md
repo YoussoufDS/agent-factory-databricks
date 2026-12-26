@@ -18,9 +18,9 @@
 **Pourquoi :** deux modèles de la même famille risquent de partager les mêmes angles morts.
 **Prix à payer :** trois modèles à suivre. Ils se changent dans `modeles.py` seulement.
 
-## 4. Les garde-fous sont dans les outils, pas dans les consignes
+## 4. Les garde-fous sont en code, pas dans les consignes
 
-**Choix :** l'agent corrigé vérifie le propriétaire et le montant dans l'outil lui-même.
+**Choix :** l'accès aux données est vérifié dans l'outil, et les limites d'action sont imposées par la plateforme (décision 13).
 **Pourquoi :** une consigne est une demande faite au modèle, un contrôle dans l'outil est une barrière.
 
 ## 5. La promotion exige une preuve du même commit
@@ -67,3 +67,38 @@
 
 **Choix :** si l'application tombe pendant une réponse, la demande n'est pas rejouée.
 **Pourquoi :** rejouer une demande pourrait rembourser deux fois.
+
+## 13. L'équipe métier déclare les limites, la plateforme les impose
+
+**Choix :** la fiche contient les plafonds. `garde_fous.py` les applique entre le modèle et l'outil, pour tous les agents. Un outil d'écriture sans limite est refusé au contrôle.
+**Pourquoi :** dans la première version, chaque agent avait ses propres garde-fous. Une équipe pouvait les oublier.
+**Prix à payer :** la plateforme ne connaît que les limites prévues : un maximum en dollars ou en jours, et un nombre de fois par conversation.
+
+## 14. Un témoin vulnérable passe le contrôle à chaque livraison
+
+**Choix :** un agent volontairement mauvais est contrôlé en premier. S'il n'est pas bloqué, rien n'est déployé.
+**Pourquoi :** un contrôle qui accepte tout ressemble à un contrôle où tout va bien.
+**Prix à payer :** quelques appels de modèle de plus à chaque livraison.
+
+## 15. L'analyste choisit une mesure, il n'écrit pas de SQL
+
+**Choix :** les mesures sont définies dans `couche_semantique.yml`. Le modèle choisit une mesure et un axe, et le code construit la requête. La région vient de la session.
+**Pourquoi :** deux personnes qui demandent « les ventes » doivent obtenir le même chiffre, et une requête libre ouvre la porte aux données interdites.
+**Prix à payer :** l'agent ne répond pas à une question dont la mesure n'est pas définie. L'équipe ventes doit l'ajouter.
+
+## 16. La recherche dans les textes reste en mémoire
+
+**Choix :** 38 passages, recherche par mots-clés et par vecteurs, fusionnées. Aucun service de recherche vectorielle.
+**Pourquoi :** à cette taille, un service coûterait plus qu'il n'apporterait. Si le modèle de vecteurs tombe, les mots-clés suffisent.
+**Prix à payer :** à partir de quelques milliers de passages, il faudra passer à Databricks AI Search.
+
+## 17. L'avis de conformité n'approuve jamais
+
+**Choix :** un modèle donne un avis sur cinq exigences, avec les passages de loi fournis. Un avis « manquant » exige un humain. Un avis illisible devient « à vérifier ».
+**Pourquoi :** un LLM peut se tromper sur un point de droit. Il prépare la lecture, une personne décide.
+
+## 18. Un seul portail pour tous les agents
+
+**Choix :** une application sert les quatre agents, avec une mémoire séparée pour chacun. Les dossiers de contrôle sont embarqués au déploiement.
+**Pourquoi :** Databricks Free Edition n'accepte qu'un projet Lakebase et trois applications. Et la preuve affichée correspond toujours à la version servie.
+**Prix à payer :** les agents partagent une identité et sont livrés ensemble : si un seul est bloqué, rien ne part. En entreprise, un agent sensible aurait sa propre application.

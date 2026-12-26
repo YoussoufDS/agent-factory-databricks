@@ -1,0 +1,10 @@
+# Configuration Agent Bricks du portail, qui sert tous les agents.
+schema_version = 1
+
+[agent]
+framework = "langgraph"
+server = "agentbricks"
+deployment_name = "agent-factory"
+
+[tracing]
+experiment_name = "/Shared/agentbricks_traces/agent-factory"

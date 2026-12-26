@@ -67,6 +67,29 @@ class RegistreDelta:
         return lignes[0].asDict() if lignes else None
 
 
+def preparer_ventes(catalogue: str) -> int:
+    """Crée la table de démonstration de l'agent analyste, avec les mêmes données à chaque livraison."""
+    from pyspark.sql import SparkSession
+
+    from agents_metier.analyste.donnees import COLONNES, lignes
+
+    schema = ", ".join(f"{c} {t}" for c, t in COLONNES.items())
+    spark = SparkSession.builder.getOrCreate()
+    donnees = spark.createDataFrame(list(lignes()), schema)
+    donnees.write.mode("overwrite").saveAsTable(f"`{nom_sur(catalogue)}`.`ventes`.`commandes`")
+    return len(lignes())
+
+
+def autoriser_lecture(catalogue: str, application: str) -> None:
+    """Donne à l'application la lecture de cette seule table. Rien d'autre."""
+    from pyspark.sql import SparkSession
+
+    if not re.fullmatch(r"[0-9a-f-]{36}", application):
+        raise ValueError("Identifiant d'application invalide")
+    table = f"`{nom_sur(catalogue)}`.`ventes`.`commandes`"
+    SparkSession.builder.getOrCreate().sql(f"GRANT SELECT ON TABLE {table} TO `{application}`")
+
+
 def ligne_audit(etat, commit: str, hors_ligne: bool, agent: str, mesures: dict, rapport: str) -> dict:
     fiche = etat.get("fiche")
     return {
@@ -89,6 +112,8 @@ def promouvoir(source, cible, fiche, risque: str, commit: str, declenche_par: st
         raise RuntimeError(f"Promotion refusée : aucun audit réel de {fiche.agent} {fiche.version} pour {commit}")
     if audit["verdict"] not in ("APPROUVE", "APPROBATION_HUMAINE"):
         raise RuntimeError(f"Promotion refusée : le dernier audit est {audit['verdict']}")
+    if cible is None:  # simple vérification
+        return
     cible.ajouter(
         "registre_agents",
         {

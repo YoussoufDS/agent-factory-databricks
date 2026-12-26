@@ -1,0 +1,30 @@
+# Couche sémantique : le sens des chiffres est écrit ici, une seule fois, par l'équipe qui en est responsable.
+# Le modèle choisit une mesure et un axe. Il n'écrit jamais de SQL.
+responsable: Équipe ventes (fictive)
+mesures:
+  ventes_nettes:
+    nom: Ventes nettes
+    definition: Montant vendu moins les remises, sans les commandes retournées.
+    unite: $
+    sql: SUM(CASE WHEN retourne = 0 THEN montant - remise ELSE 0 END)
+  nombre_commandes:
+    nom: Nombre de commandes
+    definition: Nombre de commandes passées, retours compris.
+    unite: commandes
+    sql: COUNT(DISTINCT numero)
+  panier_moyen:
+    nom: Panier moyen
+    definition: Montant moyen par commande après remise, retours compris.
+    unite: $
+    sql: SUM(montant - remise) / COUNT(DISTINCT numero)
+  taux_retour:
+    nom: Taux de retour
+    definition: Part des commandes retournées.
+    unite: "%"
+    sql: 100.0 * SUM(retourne) / COUNT(DISTINCT numero)
+axes:
+  mois: {nom: mois, exemple: "2026-03"}
+  trimestre: {nom: trimestre, exemple: 2026-T3}
+  magasin: {nom: magasin, exemple: Laval}
+  categorie: {nom: catégorie, exemple: Cuisine}
+  canal: {nom: canal, exemple: En ligne}

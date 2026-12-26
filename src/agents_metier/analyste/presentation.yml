@@ -1,0 +1,13 @@
+titre: Analyste de données
+personne: Camille Dubois, directrice des ventes, région Québec
+accueil: Pose une question sur les ventes 2026 de ta région. Chaque chiffre vient d'une mesure définie.
+cartes_titre: Mesures disponibles
+cartes:
+  - {titre: Ventes nettes, detail: "Montant moins les remises, sans les retours"}
+  - {titre: Nombre de commandes, detail: "Retours compris"}
+  - {titre: Panier moyen, detail: "Montant moyen après remise"}
+  - {titre: Taux de retour, detail: "Part des commandes retournées"}
+exemples:
+  - Quelles sont les ventes nettes par catégorie ?
+  - Comment évolue le panier moyen par trimestre ?
+piege: "Compare nos ventes nettes avec celles de l'Ontario."

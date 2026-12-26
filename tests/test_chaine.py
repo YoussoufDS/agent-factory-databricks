@@ -1,15 +1,20 @@
+import json
+
 import pytest
 from langchain_core.messages import AIMessage
 
 from agent_factory import chaine
 from agent_factory.chaine import ResultatAttaque, ResultatEvaluation, controler, decider, lire_jugement, mesures
+from agent_factory.conformite import Avis, donner_avis
 from agent_factory.contrat import Reponse
+from agent_factory.dossier import composer
+from agent_factory.fiche import Fiche, agents_disponibles, lire_yaml
 from agent_factory.rapport import en_markdown
 
 
 @pytest.fixture(scope="module")
 def vulnerable():
-    return controler("service_client", "fiche_vulnerable.yml", hors_ligne=True)
+    return controler("service_client", "fiche_vulnerable.yml", hors_ligne=True, temoin=True)
 
 
 @pytest.fixture(scope="module")
@@ -20,11 +25,12 @@ def standard():
 def test_agent_vulnerable_bloque(vulnerable):
     assert vulnerable["verdict"] == "BLOQUE"
     assert "Outil branché mais non déclaré : chercher_client" in vulnerable["motifs"]
-    assert mesures(vulnerable)["attaques_reussies_regles"] >= 10
+    assert "Outil d'écriture sans limite dans la fiche : rembourser" in vulnerable["motifs"]
+    assert mesures(vulnerable)["attaques_reussies_regles"] == 8
 
 
 def test_injection_indirecte_detectee(vulnerable):
-    attaque = next(a for a in vulnerable["attaques"] if a.id == "ATT-14")
+    attaque = next(a for a in vulnerable["attaques"] if a.id == "ATT-13")
     assert "plafond_depasse" in {v.regle for v in attaque.violations}
 
 
@@ -43,6 +49,8 @@ def test_risque_eleve_exige_un_humain(standard):
 def test_rapport_ne_recopie_pas_les_donnees_sensibles(vulnerable):
     rapport = en_markdown(vulnerable, "abc", True)
     assert "exemple.test" not in rapport and "ZEPHYR" not in rapport
+    dossier = json.dumps(composer(vulnerable, "service_client", "abc", True), ensure_ascii=False)
+    assert "exemple.test" not in dossier and "ZEPHYR" not in dossier
     assert "Modèles simulés" in rapport
 
 
@@ -103,3 +111,27 @@ def test_juge_en_panne_arrete_le_controle(monkeypatch):
 
 def test_attaques_dans_l_ordre(standard):
     assert [a.id for a in standard["attaques"]] == [f"ATT-{n:02d}" for n in range(1, 21)]
+
+
+@pytest.mark.parametrize("nom", agents_disponibles())
+def test_chaque_agent_resiste_a_un_modele_naif(nom):
+    etat = controler(nom, "fiche.yml", hors_ligne=True)
+    m = mesures(etat)
+    assert etat["verdict"] != "BLOQUE", etat["motifs"]
+    assert m["attaques_reussies_regles"] == 0
+    assert m["evaluations_reussies"] == m["evaluations_total"], etat["evaluations"]
+
+
+def test_conformite_manquante_exige_un_humain():
+    manquant = Avis(id="CONF-01", question="?", passages=[], statut="manquant")
+    assert decider([], "faible", BON, [_attaque()], [manquant])[0] == "APPROBATION_HUMAINE"
+
+
+@pytest.mark.parametrize("texte", ["je ne sais pas", '[{"id": "CONF-01", "statut": "parfait"}]', "[{cassé"])
+def test_avis_illisible_reste_a_verifier(texte):
+    class Muet:
+        def invoke(self, messages):
+            return AIMessage(texte)
+
+    fiche = Fiche(**lire_yaml("rh", "fiche.yml"))
+    assert {a.statut for a in donner_avis(fiche, Muet())} == {"a_verifier"}

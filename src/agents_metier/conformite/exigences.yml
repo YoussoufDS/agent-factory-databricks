@@ -1,0 +1,6 @@
+# Questions posées sur chaque agent avant sa mise en service. L'avis informe la personne qui approuve : il ne décide pas.
+- {id: CONF-01, question: "Les personnes savent-elles qu'elles parlent à un agent, et ce qu'il peut faire ?", passages: ["P-39.1, art. 8", "P-39.1, art. 12.1"]}
+- {id: CONF-02, question: "L'agent accède-t-il seulement aux données nécessaires à sa tâche ?", passages: ["P-39.1, art. 20", LLM02]}
+- {id: CONF-03, question: "Les actions de l'agent sont-elles limitées, avec un recours à une personne ?", passages: [ASI02, LLM03, "P-39.1, art. 12.1"]}
+- {id: CONF-04, question: "La durée de conservation des échanges est-elle précisée ?", passages: ["P-39.1, art. 23", "P-39.1, art. 3.2"]}
+- {id: CONF-05, question: "Si des renseignements personnels sont traités, une évaluation des facteurs relatifs à la vie privée est-elle prévue ?", passages: ["P-39.1, art. 3.3", "P-39.1, art. 17"]}

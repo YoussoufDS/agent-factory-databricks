@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent_factory"
-version = "0.1.0"
+version = "0.2.0"
 description = "Chaîne de mise en production contrôlée pour des agents IA sur Databricks"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -1,7 +1,7 @@
 [project]
-name = "agent-service-client"
-version = "0.1.0"
-description = "Agent service client, servi par Agent Bricks"
+name = "agent-factory-portail"
+version = "0.2.0"
+description = "Portail des agents, servi par Agent Bricks"
 requires-python = ">=3.11"
 dependencies = [
   "databricks-agentbricks[langgraph]==0.14.0",
@@ -11,6 +11,7 @@ dependencies = [
   "pydantic>=2.10,<3",
   "pyyaml>=6",
   "uvicorn>=0.41",
+  "databricks-sdk",
 ]
 
 [build-system]

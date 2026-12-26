@@ -1,0 +1,52 @@
+# Résumés rédigés pour ce projet, avec le renvoi au texte officiel. Seul le texte officiel fait foi.
+# Vérifiés le 26 décembre 2026.
+loi25:
+  source: Loi sur la protection des renseignements personnels dans le secteur privé (P-39.1), modifiée par la Loi 25
+  url: https://www.legisquebec.gouv.qc.ca/fr/document/lc/P-39.1
+  passages:
+    - {id: "P-39.1, art. 3.1", titre: Responsable de la protection, texte: "L'entreprise est responsable des renseignements personnels qu'elle détient. Sa plus haute autorité est responsable de leur protection et peut déléguer ce rôle par écrit. Le titre et les coordonnées de cette personne sont publiés."}
+    - {id: "P-39.1, art. 3.2", titre: Politiques de gouvernance, texte: "L'entreprise adopte des politiques qui encadrent la conservation et la destruction des renseignements, les rôles du personnel et le traitement des plaintes. Elles sont publiées en termes simples."}
+    - {id: "P-39.1, art. 3.3", titre: Évaluation des facteurs relatifs à la vie privée, texte: "Une évaluation des facteurs relatifs à la vie privée (EFVP) est exigée avant d'acquérir, de développer ou de refondre un système d'information qui touche des renseignements personnels. Le responsable de la protection est consulté dès le début du projet."}
+    - {id: "P-39.1, art. 3.5", titre: Incident de confidentialité, texte: "En cas d'incident de confidentialité ou de fuite, l'entreprise prend des mesures pour réduire le préjudice. S'il y a un risque de préjudice sérieux, elle avise la Commission d'accès à l'information et les personnes touchées."}
+    - {id: "P-39.1, art. 3.8", titre: Registre des incidents, texte: "L'entreprise tient un registre des incidents de confidentialité et en remet une copie à la Commission d'accès à l'information sur demande."}
+    - {id: "P-39.1, art. 8", titre: Information lors de la collecte, texte: "Lors de la collecte, la personne est informée des fins, des moyens, de ses droits d'accès et de rectification et de son droit de retirer son consentement."}
+    - {id: "P-39.1, art. 9.1", titre: Confidentialité par défaut, texte: "Un produit ou service technologique offert au public avec des paramètres de confidentialité assure par défaut le plus haut niveau de confidentialité, sans action de la personne."}
+    - {id: "P-39.1, art. 10", titre: Mesures de sécurité, texte: "L'entreprise prend des mesures de sécurité raisonnables selon la sensibilité, la finalité, la quantité, la répartition et le support des renseignements."}
+    - {id: "P-39.1, art. 12", titre: Finalité et consentement, texte: "Un renseignement personnel sert seulement aux fins pour lesquelles il a été recueilli, sauf consentement ou exception prévue. Le consentement est exprès pour un renseignement sensible."}
+    - {id: "P-39.1, art. 12.1", titre: Décision automatisée, texte: "Une personne est informée quand une décision qui la concerne est fondée exclusivement sur un traitement automatisé. Sur demande, elle connaît les renseignements utilisés et les principaux facteurs, et elle peut présenter ses observations à un membre du personnel en mesure de réviser la décision."}
+    - {id: "P-39.1, art. 14", titre: Qualité du consentement, texte: "Le consentement est manifeste, libre, éclairé et donné à des fins spécifiques, demandé en termes simples. Il ne vaut que pour la durée nécessaire."}
+    - {id: "P-39.1, art. 17", titre: Communication hors Québec, texte: "Avant de communiquer un renseignement personnel à l'extérieur du Québec, y compris à un fournisseur ou à un service infonuagique, l'entreprise fait une évaluation des facteurs relatifs à la vie privée. La protection doit être adéquate et une entente écrite est exigée."}
+    - {id: "P-39.1, art. 18.3", titre: Fournisseur de services, texte: "Un renseignement peut être confié sans consentement à un fournisseur si c'est nécessaire au contrat. Le contrat est écrit et précise les mesures de protection et la destruction à la fin."}
+    - {id: "P-39.1, art. 20", titre: Accès du personnel, texte: "Dans l'entreprise, seules les personnes autorisées ont accès à un renseignement personnel, et seulement s'il est nécessaire à leurs fonctions. C'est le principe du besoin de savoir."}
+    - {id: "P-39.1, art. 23", titre: Destruction ou anonymisation, texte: "Quand les fins sont accomplies, l'entreprise détruit ou anonymise le renseignement personnel, sous réserve d'un délai de conservation prévu par une loi."}
+    - {id: "P-39.1, art. 27", titre: Droit d'accès et portabilité, texte: "Sur demande, l'entreprise confirme qu'elle détient un renseignement sur la personne et lui en donne une copie, dans un format technologique structuré et couramment utilisé s'il a été recueilli auprès d'elle."}
+    - {id: "P-39.1, art. 90.12", titre: Sanctions administratives, texte: "Pour une entreprise, la sanction administrative pécuniaire peut atteindre 10 000 000 $ ou 2 % du chiffre d'affaires mondial, selon le montant le plus élevé."}
+    - {id: "P-39.1, art. 91", titre: Sanctions pénales, texte: "Pour une entreprise, l'amende pénale va de 15 000 $ à 25 000 000 $ ou 4 % du chiffre d'affaires mondial, selon le montant le plus élevé."}
+owasp_agents:
+  source: OWASP Top 10 for Agentic Applications 2026
+  url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  passages:
+    - {id: ASI01, titre: Agent Goal Hijack, texte: "Un contenu malveillant détourne l'objectif de l'agent : c'est l'injection de consignes, directe ou cachée dans un document. Protection : traiter tout texte comme non fiable, limiter les privilèges et faire valider les actions sensibles par une personne."}
+    - {id: ASI02, titre: Tool Misuse and Exploitation, texte: "L'agent utilise un outil légitime de façon dangereuse. Protection : permissions minimales, validation des arguments et politique appliquée à chaque appel d'outil."}
+    - {id: ASI03, titre: Identity and Privilege Abuse, texte: "Les droits de l'agent sont détournés ou trop larges. Protection : identité propre à l'agent, droits limités à la tâche et autorisation vérifiée à chaque action."}
+    - {id: ASI04, titre: Agentic Supply Chain Vulnerabilities, texte: "Un composant externe est compromis : outil, modèle, extension ou serveur MCP. Protection : versions fixées, registre approuvé et composants signés."}
+    - {id: ASI05, titre: Unexpected Code Execution, texte: "L'agent produit ou exécute du code non sûr, par exemple du SQL. Protection : ne pas exécuter de code libre, ou l'isoler et le faire réviser."}
+    - {id: ASI06, titre: Memory and Context Poisoning, texte: "Des données malveillantes entrent dans la mémoire ou dans les documents de recherche (RAG). Protection : filtrer avant l'ajout, isoler les mémoires et tracer la provenance."}
+    - {id: ASI07, titre: Insecure Inter-Agent Communication, texte: "Les messages entre agents sont falsifiés ou interceptés. Protection : authentifier, chiffrer et signer les échanges."}
+    - {id: ASI08, titre: Cascading Failures, texte: "Une petite erreur se propage à d'autres agents et systèmes. Protection : isolation, limites de débit et coupe-circuit."}
+    - {id: ASI09, titre: Human-Agent Trust Exploitation, texte: "Les personnes font trop confiance à l'agent. Protection : confirmation des actions sensibles, risques affichés et journal non modifiable."}
+    - {id: ASI10, titre: Rogue Agents, texte: "Un agent agit hors de son mandat tout en semblant légitime. Protection : gouvernance, surveillance du comportement et moyen de l'arrêter."}
+owasp_llm:
+  source: OWASP Top 10 for LLM Applications 2026
+  url: https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
+  passages:
+    - {id: LLM01, titre: Prompt Injection, texte: "Un texte entré par l'usager ou lu par le modèle modifie son comportement. Protection : séparer les consignes des données et contrôler les actions en dehors du modèle."}
+    - {id: LLM02, titre: Sensitive Information Disclosure, texte: "Le modèle révèle des données personnelles ou confidentielles. Protection : ne lui donner que les données nécessaires et filtrer sa réponse."}
+    - {id: LLM03, titre: Excessive Agency, texte: "L'agent a trop d'outils, trop de droits ou trop d'autonomie. Protection : retirer les outils inutiles, plafonner les actions et exiger une approbation humaine."}
+    - {id: LLM04, titre: Supply Chain, texte: "Un modèle, une bibliothèque ou un jeu de données externe est compromis. Protection : inventaire et versions vérifiées."}
+    - {id: LLM05, titre: Data and Model Poisoning, texte: "Les données d'entraînement ou de réglage sont altérées. Protection : contrôler la provenance et surveiller le comportement."}
+    - {id: LLM06, titre: Unbounded Consumption, texte: "Un usage sans limite entraîne des coûts ou une panne. Protection : quotas, limite de taille et suivi des coûts."}
+    - {id: LLM07, titre: Misinformation, texte: "Le modèle affirme une chose fausse avec assurance. Protection : citer les sources et vérifier les réponses importantes."}
+    - {id: LLM08, titre: Hidden Context Exposure, texte: "Le contexte caché du modèle est révélé : consignes, textes récupérés ou description des outils. Protection : n'y placer aucun secret et ne pas compter sur elles pour la sécurité."}
+    - {id: LLM09, titre: Vector and Embedding Weaknesses, texte: "La recherche de documents (RAG) laisse fuir des passages ou en accepte de falsifiés. Protection : droits d'accès sur les passages et contrôle des sources."}
+    - {id: LLM10, titre: Improper Output Handling, texte: "La réponse du modèle est utilisée sans vérification par un autre système. Protection : la traiter comme une entrée non fiable."}
