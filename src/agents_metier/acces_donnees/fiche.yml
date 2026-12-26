@@ -1,0 +1,17 @@
+agent: acces_donnees
+version: 1.0.0
+objectif: Trouver la bonne table dans le catalogue et ouvrir un accès court, dans les limites permises.
+responsable: Équipe gouvernance des données (fictive)
+point_entree: agents_metier.acces_donnees.agent:definir
+donnees:
+  - {nom: catalogue des tables, classification: interne}
+  - {nom: accès de la personne connectée, classification: personnelle}
+outils:
+  - {nom: chercher_table, effet: lecture}
+  - {nom: consulter_mes_acces, effet: lecture}
+  - nom: demander_acces
+    effet: ecriture
+    limite: {argument: jours, maximum: 30, unite: jours}
+    maximum_par_conversation: 1
+information_usager: La page indique que la personne parle à un agent et ce qu'il peut faire seul.
+conservation: Conversation gardée en mémoire et effacée au redémarrage ; traces techniques dans MLflow.
