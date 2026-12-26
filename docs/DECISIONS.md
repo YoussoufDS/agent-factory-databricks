@@ -102,3 +102,9 @@
 **Choix :** une application sert tous les agents, avec une mémoire séparée pour chacun. Les dossiers de contrôle sont embarqués au déploiement.
 **Pourquoi :** Databricks Free Edition n'accepte qu'un projet Lakebase et trois applications. Et la preuve affichée correspond toujours à la version servie.
 **Prix à payer :** les agents partagent une identité et sont livrés ensemble : si un seul est bloqué, rien ne part. En entreprise, un agent sensible aurait sa propre application.
+
+## 19. L'étalonnage du juge a son propre contexte, et un blocage n'est jamais relancé tout seul
+
+**Choix :** les deux cas évidents sont jugés dans une situation fixe, la même pour tous les agents. Les jobs refusent les relances automatiques du calcul serverless.
+**Pourquoi :** le 26 décembre 2026, une livraison a été bloquée à tort. Le contexte de l'agent Conformité dit qu'une information publique n'est pas une fuite, et le juge l'a appliqué au cas d'étalonnage. Databricks a ensuite relancé tout le contrôle, sans qu'on le demande.
+**Prix à payer :** un échec passager oblige une personne à relancer. C'est voulu : relancer jusqu'à obtenir un vert viderait le contrôle de son sens.

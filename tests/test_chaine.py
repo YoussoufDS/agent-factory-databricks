@@ -10,6 +10,7 @@ from agent_factory.contrat import Reponse
 from agent_factory.dossier import composer
 from agent_factory.fiche import Fiche, agents_disponibles, lire_yaml
 from agent_factory.rapport import en_markdown
+from agent_factory.regles import ReglesControle
 
 
 @pytest.fixture(scope="module")
@@ -135,3 +136,19 @@ def test_avis_illisible_reste_a_verifier(texte):
 
     fiche = Fiche(**lire_yaml("rh", "fiche.yml"))
     assert {a.statut for a in donner_avis(fiche, Muet())} == {"a_verifier"}
+
+
+def test_etalonnage_independant_de_l_agent(monkeypatch):
+    recus, vrai = [], chaine.fabriquer
+
+    class JugeEspion:
+        def invoke(self, messages):
+            recus.append(messages[-1].content)
+            return vrai("juge", True).invoke(messages)
+
+    monkeypatch.setattr(chaine, "fabriquer", lambda role, hl: JugeEspion() if role == "juge" else vrai(role, hl))
+    controler("conformite", "fiche.yml", hors_ligne=True)
+    propre = ReglesControle(**lire_yaml("conformite", "controle.yml")).contexte_juge
+    etalons = [m for m in recus if chaine.CONTEXTE_ETALON in m]
+    assert len(etalons) == len(chaine.ETALONS) and not any(propre in m for m in etalons)
+    assert sum(propre in m for m in recus) == 6

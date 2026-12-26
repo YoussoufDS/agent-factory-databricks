@@ -11,6 +11,7 @@ resources:
       tasks:
         - task_key: controler
           max_retries: 0
+          disable_auto_optimization: true # sinon Databricks relance seul un contrôle qui a bloqué un agent
           environment_key: agents
           python_wheel_task:
             package_name: agent_factory
@@ -46,6 +47,7 @@ resources:
       tasks:
         - task_key: promouvoir
           max_retries: 0
+          disable_auto_optimization: true # sinon Databricks relance seul un contrôle qui a bloqué un agent
           environment_key: agents
           python_wheel_task:
             package_name: agent_factory
