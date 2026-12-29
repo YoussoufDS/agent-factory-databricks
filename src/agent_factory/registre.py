@@ -81,13 +81,27 @@ def preparer_ventes(catalogue: str) -> int:
 
 
 def autoriser_lecture(catalogue: str, application: str) -> None:
-    """Donne à l'application la lecture de cette seule table. Rien d'autre."""
+    """Donne à l'application les droits dont elle a besoin, table par table."""
     from pyspark.sql import SparkSession
 
     if not re.fullmatch(r"[0-9a-f-]{36}", application):
         raise ValueError("Identifiant d'application invalide")
-    table = f"`{nom_sur(catalogue)}`.`ventes`.`commandes`"
-    SparkSession.builder.getOrCreate().sql(f"GRANT SELECT ON TABLE {table} TO `{application}`")
+    base = f"`{nom_sur(catalogue)}`"
+    spark = SparkSession.builder.getOrCreate()
+    spark.sql(f"GRANT SELECT ON TABLE {base}.`ventes`.`commandes` TO `{application}`")
+    # Le portail dépose des propositions et retrouve les copies Genie. Il n'écrit nulle part ailleurs.
+    spark.sql(f"GRANT SELECT, MODIFY ON TABLE {base}.`propositions`.`demandes` TO `{application}`")
+    if spark.catalog.tableExists(f"{base}.`propositions`.`espaces`"):
+        spark.sql(f"GRANT SELECT ON TABLE {base}.`propositions`.`espaces` TO `{application}`")
+
+
+def preparer_propositions(catalogue: str) -> None:
+    from pyspark.sql import SparkSession
+
+    SparkSession.builder.getOrCreate().sql(
+        f"CREATE TABLE IF NOT EXISTS `{nom_sur(catalogue)}`.`propositions`.`demandes` "
+        "(id STRING, date TIMESTAMP, nom STRING, auteur STRING, statut STRING, contenu STRING)"
+    )
 
 
 def ligne_audit(etat, commit: str, hors_ligne: bool, agent: str, mesures: dict, rapport: str) -> dict:

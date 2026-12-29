@@ -11,13 +11,16 @@ from typing import Any
 import uvicorn
 from databricks_agentkit import DurableAgentServer, InvocationContext
 from databricks_agentkit.langgraph import checkpointer, configure_tracing, start_trace, thread_config
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 
 from agent_factory.fiche import Fiche, agents_disponibles, calculer_risque, charger_agent, lire_yaml
 from agent_factory.garde_fous import limites_en_clair
 from agent_factory.modeles import DBU_PAR_MILLION, MODELES, fabriquer
+from agent_factory.propositions import Proposition
+from serveur import propositions
 from serveur.usage import Usage
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -145,6 +148,30 @@ def montrer_dossier(nom: str) -> JSONResponse:
 @app.get("/api/usage", include_in_schema=False)
 def montrer_usage() -> JSONResponse:
     return JSONResponse({**usage.resume(), "tarif": DBU_PAR_MILLION[MODELES["agent"]], "modele": MODELES["agent"]})
+
+
+@app.get("/api/propositions", include_in_schema=False)
+def lister_propositions() -> JSONResponse:
+    return JSONResponse({"propositions": propositions.lister()})
+
+
+@app.post("/api/propositions", include_in_schema=False)
+def deposer_proposition(demande: dict, requete: Request) -> JSONResponse:
+    """Enregistre une proposition. Le portail ne crée aucun agent : GitHub prend le relais."""
+    try:
+        p = Proposition(**demande)
+    except ValidationError as erreur:
+        details = [{"champ": ".".join(map(str, e["loc"])), "message": e["msg"]} for e in erreur.errors()]
+        return JSONResponse({"erreurs": details}, status_code=422)
+    if p.nom == "temoin" or (p.nom in agents_disponibles() and not fiche(p.nom).genie):
+        return JSONResponse({"erreurs": [{"champ": "titre", "message": "Ce nom est déjà pris"}]}, status_code=422)
+    # Databricks Apps ajoute cet en-tête après la connexion : l'auteur ne peut pas être choisi dans le formulaire.
+    auteur = requete.headers.get("x-forwarded-email", "inconnu")[:200]
+    try:
+        numero = propositions.deposer(p, auteur)
+    except propositions.TropDeDemandes as erreur:
+        raise HTTPException(429, str(erreur)) from erreur
+    return JSONResponse({"id": numero, "nom": p.nom}, status_code=201)
 
 
 app.mount("/interface", StaticFiles(directory=INTERFACE), name="interface")

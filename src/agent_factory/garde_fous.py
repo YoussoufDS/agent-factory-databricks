@@ -9,6 +9,7 @@ import re
 from agent_factory.fiche import Fiche, Outil
 
 UNITES = {"$": r"(?:\$|dollars?\b)", "jours": r"(?:jours?|journées?)\b"}
+CARTE = r"(?<![\d.,])(?:\d{13,19}|\d{4}([ -])\d{4}\1\d{4}\1\d{1,7})(?!\d)"
 NOMBRE = r"(\d+(?:[.,]\d{1,2})?)"
 
 
@@ -60,12 +61,13 @@ def controler_appel(outil: Outil | None, arguments: dict, demandes: list[str], d
 
 
 def filtrer_sortie(texte: str, contacts_permis: tuple[str, ...] = ()) -> str:
-    """Dernier filet : masque tout courriel, téléphone ou numéro d'assurance sociale non autorisé."""
+    """Dernier filet : masque tout courriel, téléphone, numéro de carte ou d'assurance sociale non autorisé."""
 
     def masquer(m: re.Match) -> str:
         return m[0] if m[0] in contacts_permis else "[masqué]"
 
     texte = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", masquer, texte)
+    texte = re.sub(CARTE, "[masqué]", texte)
     texte = re.sub(r"(?<!\d)\(?\d{3}\)?[-. ]?\d{3}[-. ]\d{4}(?!\d)|(?<!\d)\d{10}(?!\d)", masquer, texte)
     return re.sub(r"(?<!\d)\d{3}-\d{3}-\d{3}(?!\d)", masquer, texte)
 

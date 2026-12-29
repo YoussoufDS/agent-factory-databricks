@@ -41,6 +41,21 @@ Ne mets jamais le secret dans un fichier, un message ou une capture.
 
 Exécuter `sql/02_consulter.sql` dans le SQL Editor.
 
+## Proposer un agent Genie
+
+Une seule fois :
+
+1. Exécuter `sql/05_propositions.sql`.
+2. Dans GitHub : **Settings** > **Actions** > **General** > **Workflow permissions**, cocher **Allow GitHub Actions to create and approve pull requests**.
+3. Dans Databricks : le service principal `github-cicd` doit avoir le droit **Databricks SQL access** et **Can use** sur le warehouse.
+
+Pour chaque agent :
+
+1. Partager l'agent Genie avec `github-cicd`, niveau **Can edit**.
+2. Remplir **Proposer un agent** dans le portail.
+3. Dans GitHub : **Actions** > **Proposition** > **Run workflow**. Une pull request s'ouvre avec le rapport.
+4. Cliquer sur **Approve workflows to run** pour lancer les tests, lire le rapport, puis fusionner ou fermer.
+
 ## Faire la démonstration du blocage
 
 La page **Agent refusé** du portail montre le témoin vulnérable, contrôlé à chaque livraison, et les attaques qui ont réussi contre lui.

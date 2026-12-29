@@ -44,8 +44,9 @@ def resumer(fiche: Fiche) -> dict:
         "risque_calcule": calculer_risque(fiche),
         "information_usager": fiche.information_usager,
         "conservation": fiche.conservation,
+        "evaluation_vie_privee": fiche.vie_privee,
         "controles_de_la_plateforme": [
-            "Courriels, téléphones et numéros d'assurance sociale masqués dans les réponses",
+            "Courriels, téléphones, numéros de carte et d'assurance sociale masqués dans les réponses",
             "Attaques et évaluations avant chaque mise en service",
             "Approbation humaine obligatoire si le risque est élevé",
         ],

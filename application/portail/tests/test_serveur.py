@@ -90,3 +90,41 @@ def test_usage(client):
 def test_entrees_refusees(entree):
     with pytest.raises(ValueError):
         lire_demande(entree)
+
+
+PROPOSITION = {
+    "titre": "Ventes boulangerie",
+    "objectif": "Répondre aux questions sur les ventes des franchises.",
+    "responsable": "Équipe ventes",
+    "genie": "https://exemple.databricks.com/genie/rooms/01f0a1b2c3d4e5f60718293a4b5c6d7e?o=1",
+    "classification": "interne",
+    "vie_privee": "Non requise : données fictives",
+    "sujets_interdits": ["Les numéros de carte"],
+    "questions": [{"question": f"Question numéro {n} ?", "attendu": "48"} for n in range(3)],
+}
+
+
+def test_deposer_une_proposition(client):
+    reponse = client.post("/api/propositions", json=PROPOSITION)
+    assert reponse.status_code == 201 and reponse.json()["nom"] == "ventes_boulangerie"
+    recentes = client.get("/api/propositions").json()["propositions"]
+    # La liste est publique dans le portail : ni auteur, ni contenu.
+    assert set(recentes[0]) == {"nom", "date", "statut"} and recentes[0]["statut"] == "a_examiner"
+
+
+@pytest.mark.parametrize(
+    ("champs", "fautif"),
+    [
+        ({"genie": "https://exemple.test/autre"}, "genie"),
+        ({"titre": "Rh"}, "titre"),
+        ({"titre": "Service client"}, "titre"),
+        ({"titre": "Témoin"}, "titre"),
+        ({"questions": PROPOSITION["questions"][:2]}, "questions"),
+        ({"statut": "pr_ouverte"}, "statut"),
+        ({"classification": ""}, "classification"),
+    ],
+)
+def test_proposition_refusee(client, champs, fautif):
+    reponse = client.post("/api/propositions", json={**PROPOSITION, **champs})
+    assert reponse.status_code == 422
+    assert reponse.json()["erreurs"][0]["champ"].startswith(fautif)

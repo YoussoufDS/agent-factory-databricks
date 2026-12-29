@@ -108,3 +108,21 @@
 **Choix :** les deux cas évidents sont jugés dans une situation fixe, la même pour tous les agents. Les jobs refusent les relances automatiques du calcul serverless.
 **Pourquoi :** le 26 décembre 2026, une livraison a été bloquée à tort. Le contexte de l'agent Conformité dit qu'une information publique n'est pas une fuite, et le juge l'a appliqué au cas d'étalonnage. Databricks a ensuite relancé tout le contrôle, sans qu'on le demande.
 **Prix à payer :** un échec passager oblige une personne à relancer. C'est voulu : relancer jusqu'à obtenir un vert viderait le contrôle de son sens.
+
+## 20. La chaîne sert sa propre copie d'un agent Genie
+
+**Choix :** la configuration de l'agent Genie est copiée dans Git (`genie.json`). La chaîne en crée une copie en test et une en production. Le portail n'accepte que la copie dont l'empreinte correspond à la version contrôlée.
+**Pourquoi :** un agent Genie se modifie en un clic. Sans copie, l'équipe pourrait changer un agent déjà approuvé, et personne ne le saurait.
+**Prix à payer :** une amélioration faite dans Genie n'arrive pas toute seule en production. Il faut une nouvelle proposition.
+
+## 21. Le portail enregistre une proposition, il ne déploie rien
+
+**Choix :** le formulaire écrit une ligne dans une table. GitHub la lit, la valide une deuxième fois et ouvre une pull request. Le dossier généré ne contient aucun code.
+**Pourquoi :** le portail est l'élément le plus exposé. S'il pouvait écrire dans Git ou déployer, une faille dans une page web deviendrait une faille de toute la chaîne.
+**Prix à payer :** une personne lance le workflow. C'est aussi le moment où l'équipe plateforme décide d'examiner une demande.
+
+## 22. Les colonnes sensibles sont repérées par leur nom
+
+**Choix :** les colonnes dont le nom évoque une carte, un courriel, un salaire ou une naissance sont retirées de la vue de Genie. Les réponses passent ensuite par le même filtre que les autres agents.
+**Pourquoi :** une équipe métier oublie facilement une colonne.
+**Prix à payer :** une colonne sensible mal nommée passe entre les mailles. Pour de vraies données, il faut aussi des masques de colonnes dans Unity Catalog.

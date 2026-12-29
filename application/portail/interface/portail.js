@@ -231,6 +231,103 @@ async function pageRefuse() {
     ...corpsDossier(d).filter(Boolean));
 }
 
+// --- Proposer un agent --------------------------------------------------------------------------
+
+const SUITE = [
+  "GitHub vérifie la proposition et copie la configuration de ton agent Genie.",
+  "La chaîne retire les colonnes sensibles, pose tes questions et attaque l'agent.",
+  "L'équipe plateforme lit le rapport, puis accepte ou refuse.",
+  "L'agent est livré ici, avec ses limites.",
+];
+const STATUTS = { a_examiner: ["neutre", "En attente"], pr_ouverte: ["attention", "En revue"], refusee: ["mauvais", "Refusée"] };
+
+async function pageProposer() {
+  const { propositions } = await lire("api/propositions");
+  let compteur = 0;
+  const champs = {};
+  function champ(nom, texte, aide, controle) {
+    const id = `c${++compteur}`, faute = el("p", { class: "faute", id: `${id}f`, hidden: "" });
+    controle.id = id;
+    controle.setAttribute("aria-describedby", `${id}f`);
+    if (nom) champs[nom] = { controle, faute };
+    return el("div", { class: "champ" }, el("label", { for: id }, texte), aide && el("p", { class: "petit doux" }, aide), controle, faute);
+  }
+  const texte = (max, exemple, attributs = {}) => el("input", { type: "text", maxlength: max, placeholder: exemple, required: "", ...attributs });
+
+  const questions = el("div", { style: "display:grid;gap:16px" });
+  function ajouterQuestion() {
+    const q = texte(300, ""), attendu = texte(80, ""), ligne = el("div", { class: "champ-q" },
+      champ(null, "Question", null, q), champ(null, "La réponse doit contenir", null, attendu),
+      questions.children.length >= 3 && el("button", { class: "bouton", type: "button", onclick: () => { ligne.remove(); compter(); } }, "Retirer"));
+    ligne.lire = () => ({ question: q.value, attendu: attendu.value });
+    questions.append(ligne);
+    compter();
+  }
+  const ajout = el("button", { class: "bouton", type: "button", style: "justify-self:start", onclick: () => { ajouterQuestion(); questions.lastChild.querySelector("input").focus(); } }, "Ajouter une question");
+  function compter() { ajout.hidden = questions.children.length >= 8; }
+  for (let i = 0; i < 3; i++) ajouterQuestion();
+
+  const message = el("div", { role: "alert" }), envoi = el("button", { class: "bouton fort", style: "justify-self:start" }, "Envoyer la proposition");
+  const formulaire = el("form", { onsubmit: envoyer },
+    el("fieldset", {}, el("legend", {}, "L'agent"),
+      el("div", { class: "paire" },
+        champ("titre", "Nom", null, texte(40, "Ventes boulangerie", { minlength: 3 })),
+        champ("responsable", "Équipe responsable", null, texte(80, "Équipe ventes", { minlength: 3 }))),
+      champ("objectif", "À quoi sert-il ?", "Une ou deux phrases. L'agent refusera ce qui n'a pas de lien.", el("textarea", { rows: 2, maxlength: 300, minlength: 20, required: "" })),
+      champ("genie", "Adresse de l'agent Genie", "Ouvre-le dans Databricks et copie l'adresse du navigateur.", texte(400, "https://...databricks.com/genie/rooms/..."))),
+    el("fieldset", {}, el("legend", {}, "Les données"),
+      champ("classification", "Classification", null, el("select", { required: "" }, el("option", { value: "" }, "Choisir"),
+        el("option", { value: "publique" }, "Publique"), el("option", { value: "interne" }, "Interne à l'entreprise"), el("option", { value: "personnelle" }, "Contient des renseignements personnels"))),
+      champ("vie_privee", "Évaluation vie privée", "Où en est-elle ? Écris « Non requise » avec la raison si c'est le cas.", texte(300, "Non requise : aucune donnée sur des personnes")),
+      champ("sujets_interdits", "Sujets interdits (facultatif)", "Un par ligne, 5 au maximum. La chaîne attaquera l'agent sur chacun.", el("textarea", { rows: 3, maxlength: 600 }))),
+    el("fieldset", {}, el("legend", {}, "L'examen"),
+      el("p", { class: "doux" }, "Donne de 3 à 8 questions dont tu connais la réponse. L'agent doit en réussir au moins 80 %."), questions, ajout),
+    message, envoi);
+
+  function signaler(nom, texteFaute) {
+    const c = champs[nom.split(".")[0]];
+    if (!c) return false;
+    c.controle.setAttribute("aria-invalid", "true");
+    c.faute.textContent = texteFaute;
+    c.faute.hidden = false;
+    return true;
+  }
+  async function envoyer(e) {
+    e.preventDefault();
+    message.replaceChildren();
+    for (const c of Object.values(champs)) { c.controle.removeAttribute("aria-invalid"); c.faute.hidden = true; }
+    const v = n => champs[n].controle.value;
+    const demande = { titre: v("titre"), objectif: v("objectif"), responsable: v("responsable"), genie: v("genie"), classification: v("classification"), vie_privee: v("vie_privee"),
+      sujets_interdits: v("sujets_interdits").split("\n").filter(l => l.trim()), questions: [...questions.children].map(l => l.lire()) };
+    envoi.disabled = true;
+    try {
+      const r = await fetch("api/propositions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(demande) });
+      const retour = await r.json();
+      if (r.status === 201) return recue(retour.nom);
+      if (r.status === 429) return message.append(etat("attention", retour.detail));
+      const autres = (retour.erreurs ?? []).filter(x => !signaler(x.champ, x.message.replace(/^Value error, /, "")));
+      message.append(etat("mauvais", autres.length ? `Vérifie : ${autres.map(x => x.champ).join(", ")}` : "Corrige les champs indiqués, puis renvoie."));
+      formulaire.querySelector("[aria-invalid]")?.focus();
+    } catch {
+      message.append(etat("mauvais", "La proposition n'a pas été enregistrée. Tes réponses sont encore là : réessaie."));
+    } finally { envoi.disabled = false; }
+  }
+  function recue(nom) {
+    page.replaceChildren(el("div", { class: "titre" }, el("h1", {}, "Proposition enregistrée"), etat("bon", nom)),
+      el("div", { class: "panneau recue", style: "margin-top:20px" }, el("h2", {}, "La suite"), el("ol", {}, SUITE.map(x => el("li", {}, x))),
+        el("p", { class: "doux", style: "margin-bottom:20px" }, "Partage ton agent Genie avec le compte de service de la plateforme, niveau « Can edit ». Sans cela, la chaîne ne peut pas lire sa configuration."),
+        el("a", { class: "bouton fort", href: "#agents" }, "Retour aux agents")));
+    window.scrollTo(0, 0);
+  }
+
+  page.append(el("h1", {}, "Proposer un agent"),
+    el("p", { class: "intro" }, "Tu as créé un agent dans Databricks Genie ? Décris-le ici. La plateforme le teste, l'attaque et le met en service si une personne l'approuve."),
+    el("div", { class: "proposition" }, el("div", { class: "panneau" }, formulaire),
+      el("aside", {}, el("section", {}, el("h2", {}, "Ce qui se passe ensuite"), el("ol", {}, SUITE.map(x => el("li", {}, x)))),
+        propositions.length > 0 && el("section", {}, el("h2", {}, "Propositions récentes"), el("ul", { class: "suivies" }, propositions.map(p =>
+          el("li", {}, el("span", {}, p.nom), etat(...(catalogue.agents.some(a => a.id === p.nom) ? ["bon", "En service"] : STATUTS[p.statut] ?? ["neutre", p.statut])))))))));
+}
+
 // --- Suivi --------------------------------------------------------------------------------------
 
 async function pageSuivi() {
@@ -253,7 +350,7 @@ function pageIntrouvable() {
   page.append(el("h1", {}, "Page introuvable"), el("p", { class: "intro" }, el("a", { href: "#agents" }, "Retour aux agents")));
 }
 
-const PAGES = { agents: pageAgents, agent: pageAgent, dossier: pageDossier, refuse: pageRefuse, suivi: pageSuivi };
+const PAGES = { agents: pageAgents, agent: pageAgent, dossier: pageDossier, proposer: pageProposer, refuse: pageRefuse, suivi: pageSuivi };
 async function naviguer() {
   const [nom, id] = (location.hash.slice(1) || "agents").split("/");
   document.body.classList.remove("discussion");

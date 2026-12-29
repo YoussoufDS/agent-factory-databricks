@@ -1,0 +1,78 @@
+name: Proposition
+
+# Prend la plus ancienne proposition du portail, contrôle l'agent en test et ouvre une pull request.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: databricks
+  cancel-in-progress: false
+
+env:
+  DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+  DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+  DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+jobs:
+  proposer:
+    name: Contrôler et proposer
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: databricks/setup-cli@v1.9.0
+        with:
+          version: 1.33.0
+      - run: pip install -e ".[dev]" databricks-sdk
+      - name: Transformer la proposition en dossier d'agent
+        id: agent
+        run: python scripts/importer_proposition.py importer "$RUNNER_TEMP/description.md"
+      - name: Vérifier la plateforme avec ce nouvel agent
+        run: ruff check . && pytest -q
+      - name: Créer la branche
+        id: branche
+        env:
+          NOM: ${{ steps.agent.outputs.nom }}
+          VERSION: ${{ steps.agent.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "proposition/$NOM-$VERSION"
+          git add "src/agents_metier/$NOM"
+          git commit -m "Proposition : $NOM $VERSION"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Le contrôle réel passe avant la revue : la personne qui décide lit un rapport, pas une promesse.
+      - name: Contrôler l'agent avec les vrais modèles
+        id: controle
+        continue-on-error: true
+        env:
+          NOM: ${{ steps.agent.outputs.nom }}
+          SHA: ${{ steps.branche.outputs.sha }}
+        run: |
+          databricks bundle deploy -t test
+          databricks bundle run controle -t test --params "agent=$NOM,commit=$SHA"
+      - name: Ouvrir la pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOM: ${{ steps.agent.outputs.nom }}
+          VERSION: ${{ steps.agent.outputs.version }}
+          SHA: ${{ steps.branche.outputs.sha }}
+          ID: ${{ steps.agent.outputs.id }}
+          CONTROLE: ${{ steps.controle.outcome }}
+        run: |
+          databricks workspace export-dir \
+            "/Workspace/Users/$DATABRICKS_CLIENT_ID/.bundle/agent-factory/test/dossiers/$SHA" "$RUNNER_TEMP/dossier" || true
+          python scripts/resumer_controle.py "$RUNNER_TEMP/dossier/$NOM.json" >> "$RUNNER_TEMP/description.md"
+          git push -u origin "proposition/$NOM-$VERSION"
+          BROUILLON=""; if [ "$CONTROLE" != "success" ]; then BROUILLON="--draft"; fi
+          gh pr create --base main --title "Proposition : agent $NOM $VERSION" \
+            --body-file "$RUNNER_TEMP/description.md" $BROUILLON
+          python scripts/importer_proposition.py marquer "$ID" pr_ouverte
+          cat "$RUNNER_TEMP/description.md" >> "$GITHUB_STEP_SUMMARY"

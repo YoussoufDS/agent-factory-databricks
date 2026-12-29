@@ -10,3 +10,4 @@ outils:
   - {nom: interroger, effet: lecture}
 information_usager: La page indique que la personne parle à un agent et montre le tableau derrière chaque chiffre.
 conservation: Conversation gardée en mémoire et effacée au redémarrage ; traces techniques dans MLflow.
+vie_privee: "Données fictives : évaluation à faire avant tout usage avec de vraies données."

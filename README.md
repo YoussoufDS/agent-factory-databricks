@@ -69,6 +69,14 @@ Create a folder in `src/agents_metier/` with an `agent.py` (prompt and tools), a
 
 This can be done from Databricks: open the repository as a Git folder, add the folder on a branch, deploy the `dev` target and run the control job for that agent only. Merging the pull request starts the real release.
 
+### Or propose a Genie agent, without code
+
+A business user who built an agent in Databricks Genie fills in a form in the portal: purpose, data classification, forbidden topics and a few questions with known answers. Then:
+
+1. The portal stores the proposal in Unity Catalog. It cannot create or deploy anything.
+2. A GitHub workflow copies the Genie configuration into Git, hides sensitive columns, runs the real control and opens a pull request with the report.
+3. After review and merge, the normal release applies. Production serves a copy owned by the pipeline, so editing the original Genie agent never changes what users see.
+
 ## Try it locally
 
 No Databricks account needed:

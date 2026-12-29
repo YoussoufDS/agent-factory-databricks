@@ -92,11 +92,11 @@ body.discussion main { display: grid; grid-template-columns: 330px minmax(0, 1fr
 .exemples button { text-align: left; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 14px; min-height: 44px; }
 .exemples button:hover:not(:disabled) { border-color: var(--bleu); background: var(--bleu-pale); }
 .exemples .piege { margin-top: 10px; }
-form { margin: 0 16px 16px; display: flex; align-items: flex-end; gap: 8px; border: 1px solid #8c99b8; border-radius: 16px; padding: 6px; }
-form:focus-within { border-color: var(--bleu); box-shadow: 0 0 0 3px #1d3fbb2e; }
-textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: none; padding: 10px 12px; max-height: 140px; }
-textarea:focus-visible { outline: 0; }
-textarea::placeholder { color: var(--doux); }
+.conversation form { margin: 0 16px 16px; display: flex; align-items: flex-end; gap: 8px; border: 1px solid #8c99b8; border-radius: 16px; padding: 6px; }
+.conversation form:focus-within { border-color: var(--bleu); box-shadow: 0 0 0 3px #1d3fbb2e; }
+.conversation textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: none; padding: 10px 12px; max-height: 140px; }
+.conversation textarea:focus-visible { outline: 0; }
+textarea::placeholder, input::placeholder { color: var(--doux); }
 
 /* Tableau de résultats de l'analyste */
 .resultat { align-self: stretch; max-width: 640px; border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; }
@@ -105,6 +105,26 @@ textarea::placeholder { color: var(--doux); }
 .resultat td { padding: 4px 0; }
 .resultat td.valeur { text-align: right; width: 1%; white-space: nowrap; padding-left: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .resultat i { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--bleu); }
+
+/* Proposer un agent */
+.proposition { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.proposition form { display: grid; gap: 32px; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 16px; min-width: 0; }
+legend { font-family: Bricolage, system-ui, sans-serif; font-weight: 700; font-size: 20px; padding: 0; margin-bottom: 14px; }
+.champ { display: grid; gap: 6px; min-width: 0; }
+.champ label { font-weight: 650; font-size: 15px; }
+.champ input, .champ textarea, .champ select { font: inherit; color: inherit; width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #8c99b8; border-radius: 10px; background: var(--carte); resize: vertical; }
+.champ [aria-invalid] { border-color: var(--rouge); }
+.champ .faute { color: var(--rouge); font-size: 14px; font-weight: 600; }
+.paire { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.champ-q { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 12px; align-items: end; }
+.proposition aside { display: grid; gap: 28px; }
+.proposition aside h2 { font-size: 18px; margin-bottom: 10px; }
+.proposition ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.suivies { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.suivies li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
+.recue { max-width: 720px; }
+.recue ol { margin: 14px 0 22px; padding-left: 20px; display: grid; gap: 8px; }
 
 /* Dossier */
 .retour { display: inline-block; margin-bottom: 12px; font-weight: 600; font-size: 15px; }
@@ -165,6 +185,10 @@ details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   #fil { padding: 16px; }
   .bulle { max-width: 90%; }
   .debut h2 { font-size: 21px; }
-  form { margin: 0 12px 12px; }
+  .conversation form { margin: 0 12px 12px; }
+  .entete { flex-wrap: wrap; }
+  .proposition { grid-template-columns: minmax(0, 1fr); }
+  .paire { grid-template-columns: minmax(0, 1fr); }
+  .champ-q .bouton { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

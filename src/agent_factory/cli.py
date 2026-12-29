@@ -8,6 +8,7 @@ from pathlib import Path
 from agent_factory import dossier
 from agent_factory.chaine import controler, mesures
 from agent_factory.fiche import Fiche, agents_disponibles, calculer_risque, fichier_existe, lire_yaml
+from agent_factory.genie import autoriser
 from agent_factory.modeles import MODELES
 from agent_factory.rapport import en_markdown
 from agent_factory.registre import (
@@ -15,6 +16,7 @@ from agent_factory.registre import (
     RegistreLocal,
     autoriser_lecture,
     ligne_audit,
+    preparer_propositions,
     preparer_ventes,
     promouvoir,
 )
@@ -29,6 +31,20 @@ def _registre(catalogue: str, schema: str):
 
 def _choisir(agent: str) -> list[str]:
     return agents_disponibles() if agent == "tous" else [agent]
+
+
+def _fiches(agents: list[str]) -> list[Fiche]:
+    return [Fiche(**lire_yaml(a, FICHE)) for a in agents]
+
+
+def _copier_genie(agents: list[str], catalogue: str) -> dict[str, str]:
+    from agent_factory import genie
+
+    copies = {}
+    for fiche in (f for f in _fiches(agents) if f.genie):
+        copies[fiche.agent] = genie.deployer(fiche.agent, catalogue)
+        print(f"Copie Genie de {fiche.agent} prête dans {catalogue}", flush=True)
+    return copies
 
 
 def _controler_un(args, agent: str, fichier: str, temoin: bool = False) -> str:
@@ -63,6 +79,8 @@ def _controler(args) -> int:
 
     problemes = []
     agents = _choisir(args.agent)
+    if args.catalogue:
+        _copier_genie(agents, args.catalogue)
     # Le témoin passe en premier : si la chaîne laisse passer un agent vulnérable, inutile d'aller plus loin.
     for agent in agents:
         if fichier_existe(agent, FICHE_TEMOIN) and _controler_un(args, agent, FICHE_TEMOIN, True) != "BLOQUE":
@@ -80,14 +98,19 @@ def _controler(args) -> int:
 def _promouvoir(args) -> int:
     """Refuse toute la livraison si un seul agent n'a pas sa preuve."""
     source, cible = _registre(args.catalogue_audit, args.schema), _registre(args.catalogue, args.schema)
-    fiches = [Fiche(**lire_yaml(a, FICHE)) for a in _choisir(args.agent)]
+    fiches = _fiches(_choisir(args.agent))
     for ecrire in (False, True):  # d'abord vérifier tous les agents, ensuite seulement écrire
         for f in fiches:
             promouvoir(source, cible if ecrire else None, f, calculer_risque(f), args.commit, args.par, args.statut)
     if args.catalogue and args.statut == "approuve":
         preparer_ventes(args.catalogue)
-    if args.catalogue and args.application:
-        autoriser_lecture(args.catalogue, args.application)
+        preparer_propositions(args.catalogue)
+    if args.catalogue:
+        copies = _copier_genie([f.agent for f in fiches], args.catalogue)
+        if args.application:
+            autoriser_lecture(args.catalogue, args.application)
+            for espace in copies.values():
+                autoriser(espace, args.application)
     print(f"Registre : {', '.join(f'{f.agent} {f.version}' for f in fiches)} : {args.statut}")
     return 0
 

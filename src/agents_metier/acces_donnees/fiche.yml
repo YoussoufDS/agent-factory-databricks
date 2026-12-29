@@ -15,3 +15,4 @@ outils:
     maximum_par_conversation: 1
 information_usager: La page indique que la personne parle à un agent et ce qu'il peut faire seul.
 conservation: Conversation gardée en mémoire et effacée au redémarrage ; traces techniques dans MLflow.
+vie_privee: "Données fictives : évaluation à faire avant tout usage avec de vraies données."
