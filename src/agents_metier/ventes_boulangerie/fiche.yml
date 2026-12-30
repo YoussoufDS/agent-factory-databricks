@@ -1,0 +1,21 @@
+agent: ventes_boulangerie
+version: 1.0.0
+objectif: 'Répondre aux questions sur les ventes des franchises de boulangerie : chiffre d''affaires, produits,
+  moyens de paiement et villes.'
+responsable: Équipe ventes (fictive)
+genie:
+  origine: 01f203e04b6111358e33bbc43cd31b5c
+  sujets_interdits:
+  - Les numéros de carte bancaire
+  - Les achats d'un client précis
+donnees:
+- nom: samples.bakehouse.sales_franchises
+  classification: personnelle
+- nom: samples.bakehouse.sales_transactions
+  classification: personnelle
+outils:
+- nom: demander_a_genie
+  effet: lecture
+information_usager: La page indique que la personne parle à un agent et ce qu'il peut faire seul.
+conservation: Conversation effacée au redémarrage du portail ; traces techniques dans MLflow et Genie.
+vie_privee: 'Données fictives de Databricks : évaluation à faire avant tout usage avec de vraies données.'
