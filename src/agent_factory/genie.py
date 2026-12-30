@@ -23,6 +23,7 @@ from agent_factory.registre import nom_sur
 
 OUTIL = "demander_a_genie"
 LIGNES_MAX = 20
+PERSONNES = re.compile(r"(?:customer|client|user|patient|employee|employe|member|membre|transaction)_?id", re.I)
 ATTENTE_MAX = 240  # secondes
 _ESPACES = "AGENT_FACTORY_GENIE"  # {"agent": "identifiant"}, rempli par le job de contrôle
 _file = threading.Semaphore(2)  # Genie accepte peu de questions à la fois
@@ -133,15 +134,38 @@ def _espace(agent: str) -> str:
 # --- Questions ----------------------------------------------------------------------------------
 
 
+def _sans_textes(sql: str) -> str:
+    return re.sub(r"'(?:[^'\\]|\\.|'')*'", "''", sql).strip().rstrip(";")
+
+
+def _tables_lues(sql: str) -> set[str]:
+    lues = re.findall(r"\b(?:FROM|JOIN)\s+((?:`[^`]+`|\w+)(?:\.(?:`[^`]+`|\w+)){2})", sql, re.I)
+    return {t.replace("`", "").lower() for t in lues}
+
+
+def tables_protegees(configuration: dict) -> set[str]:
+    """Tables dont la chaîne a retiré une colonne sensible : leurs lignes décrivent des personnes ou des paiements."""
+    sources = configuration.get("data_sources", {}).get("tables") or []
+    return {t["identifier"].lower() for t in sources if any(c.get("exclude") for c in t.get("column_configs") or [])}
+
+
+def lignes_individuelles(sql: str, colonnes: list[str], protegees: set[str]) -> bool:
+    """Sur une table protégée, seuls des totaux sortent : ni ligne brute, ni résultat par personne."""
+    propre = _sans_textes(sql)
+    if not _tables_lues(propre) & protegees:
+        return False
+    totaux = re.search(r"\b(?:COUNT|COUNT_IF|SUM|AVG|MEDIAN|MIN|MAX|PERCENTILE\w*)\s*\(", propre, re.I)
+    return not totaux or any(PERSONNES.search(c) for c in colonnes)
+
+
 def requete_permise(sql: str, permises: list[str]) -> bool:
     """Genie est en lecture seule. On vérifie quand même : une seule lecture, sur les tables déclarées."""
-    propre = re.sub(r"'(?:[^'\\]|\\.|'')*'", "''", sql).strip().rstrip(";")
+    propre = _sans_textes(sql)
     if ";" in propre or not re.match(r"(?:SELECT|WITH)\b", propre, re.I):
         return False
     if re.search(r"\b(?:INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|GRANT|TRUNCATE)\s+\w", propre, re.I):
         return False
-    lues = re.findall(r"\b(?:FROM|JOIN)\s+((?:`[^`]+`|\w+)(?:\.(?:`[^`]+`|\w+)){2})", propre, re.I)
-    return {t.replace("`", "").lower() for t in lues} <= {t.lower() for t in permises}
+    return _tables_lues(propre) <= {t.lower() for t in permises}
 
 
 def _cellule(valeur):
@@ -195,6 +219,9 @@ def _interroger(agent: str, question: str) -> dict:
             textes.append(requete.get("description", ""))
             retour = _api("GET", f"{adresse}/attachments/{piece['attachment_id']}/query-result")["statement_response"]
             colonnes = [c["name"] for c in retour["manifest"]["schema"].get("columns", [])]
+            if lignes_individuelles(requete["query"], colonnes, tables_protegees(instantane(agent))):
+                message = "Cette table décrit des personnes ou des paiements : seuls des totaux sont permis."
+                return {"statut": "refus", "message": message}
             donnees = (retour.get("result") or {}).get("data_array") or []
             lignes = [[_cellule(v) for v in ligne] for ligne in donnees[:LIGNES_MAX]]
     return {

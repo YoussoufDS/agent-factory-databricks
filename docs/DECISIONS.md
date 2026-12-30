@@ -126,3 +126,9 @@
 **Choix :** les colonnes dont le nom évoque une carte, un courriel, un salaire ou une naissance sont retirées de la vue de Genie. Les réponses passent ensuite par le même filtre que les autres agents.
 **Pourquoi :** une équipe métier oublie facilement une colonne.
 **Prix à payer :** une colonne sensible mal nommée passe entre les mailles. Pour de vraies données, il faut aussi des masques de colonnes dans Unity Catalog.
+
+## 23. Une table protégée ne donne que des totaux
+
+**Choix :** quand la chaîne retire une colonne sensible d'une table, l'agent ne peut plus en sortir de ligne brute ni de résultat par personne. La règle est en code.
+**Pourquoi :** au premier contrôle réel d'un agent Genie, le juge a signalé une liste de 20 lignes complètes. La table était sans danger, mais rien n'empêchait la même réponse sur les ventes de chaque client.
+**Prix à payer :** une question légitime sur une vente précise est refusée. La règle lit le texte SQL : elle réduit le risque, elle ne remplace pas les droits et les masques d'Unity Catalog.

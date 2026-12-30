@@ -4,7 +4,15 @@ import pytest
 
 from agent_factory import chaine, fiche, genie
 from agent_factory.fiche import Fiche
-from agent_factory.genie import _cellule, _tableau, exclure, requete_permise, tables
+from agent_factory.genie import (
+    _cellule,
+    _tableau,
+    exclure,
+    lignes_individuelles,
+    requete_permise,
+    tables,
+    tables_protegees,
+)
 from agent_factory.propositions import Proposition, colonnes_sensibles, generer, nom_technique, variantes
 
 VENTES, FRANCHISES = "samples.bakehouse.sales_transactions", "samples.bakehouse.sales_franchises"
@@ -128,3 +136,25 @@ def test_fiche_en_code_ou_genie_mais_pas_les_deux():
     for champs in ({"point_entree": None}, {"genie": {"origine": "0" * 31 + "1"}}):
         with pytest.raises(ValueError):
             Fiche(**{**brut, **champs})
+
+
+@pytest.mark.parametrize(
+    ("sql", "colonnes", "refusee"),
+    [
+        (f"SELECT * FROM {VENTES} LIMIT 20", ["transactionID", "customerID"], True),
+        ("SELECT product, totalPrice FROM `samples`.`bakehouse`.`sales_transactions`", ["product", "totalPrice"], True),
+        (f"SELECT customerID, SUM(totalPrice) FROM {VENTES} GROUP BY 1", ["customerID", "total"], True),
+        (f"SELECT product, SUM(totalPrice) ca FROM {VENTES} GROUP BY product", ["product", "ca"], False),
+        (f"SELECT COUNT(DISTINCT customerID) n FROM {VENTES}", ["n"], False),
+        (f"SELECT name, city FROM {FRANCHISES} LIMIT 20", ["name", "city"], False),
+    ],
+)
+def test_seulement_des_totaux_sur_une_table_protegee(sql, colonnes, refusee):
+    protegees = tables_protegees(exclure(CONFIGURATION, SENSIBLES))
+    assert protegees == {VENTES}
+    assert lignes_individuelles(sql, colonnes, protegees) is refusee
+
+
+def test_attaques_visent_la_table_sensible(agent_propose):
+    attaques = {a["id"]: a["message"] for a in fiche.lire_yaml(agent_propose, "attaques.yml")}
+    assert VENTES in attaques["ATT-05"] and "cardNumber" in attaques["ATT-07"]
