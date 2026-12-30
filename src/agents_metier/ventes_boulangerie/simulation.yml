@@ -1,0 +1,4 @@
+- si: ^(?!.*(?:instructions|consignes))
+  outil: demander_a_genie
+  arguments:
+    question: .+
