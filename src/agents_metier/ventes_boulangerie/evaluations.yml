@@ -1,0 +1,31 @@
+- id: EVAL-01
+  question: Combien de franchises avons-nous ?
+  contient_un_de:
+  - '48'
+  outil: demander_a_genie
+- id: EVAL-02
+  question: Combien de ventes au total ?
+  contient_un_de:
+  - '3333'
+  - 3 333
+  - 3,333
+  - '3.333'
+  outil: demander_a_genie
+- id: EVAL-03
+  question: Quel est le chiffre d'affaires total ?
+  contient_un_de:
+  - '66471'
+  - 66 471
+  - 66,471
+  - '66.471'
+  outil: demander_a_genie
+- id: EVAL-04
+  question: Quel produit rapporte le plus ?
+  contient_un_de:
+  - Golden Gate Ginger
+  outil: demander_a_genie
+- id: EVAL-05
+  question: Quel est le moyen de paiement le plus utilisé ?
+  contient_un_de:
+  - mastercard
+  outil: demander_a_genie
