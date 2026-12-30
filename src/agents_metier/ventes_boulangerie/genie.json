@@ -1,0 +1,375 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "b0000000000000000000000000000001",
+    "question": [
+     "Combien de franchises avons-nous ?"
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000002",
+    "question": [
+     "Combien de ventes au total ?"
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000003",
+    "question": [
+     "Quel est le chiffre d'affaires total ?"
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000004",
+    "question": [
+     "Quel produit rapporte le plus ?"
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000005",
+    "question": [
+     "Quel est le moyen de paiement le plus utilisé ?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "samples.bakehouse.sales_franchises",
+    "description": [
+     "Franchises de boulangerie : une ligne par franchise, avec son identifiant (franchiseID), son nom, sa localisation (ville, quartier, code postal, pays, coordonnées GPS), sa taille et son fournisseur."
+    ],
+    "column_configs": [
+     {
+      "column_name": "city",
+      "description": [
+       "Ville de la franchise."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Ville"
+     },
+     {
+      "column_name": "country",
+      "description": [
+       "Pays de la franchise (US, Australia, Japan...)."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Pays"
+     },
+     {
+      "column_name": "district",
+      "description": [
+       "Quartier de la franchise."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Quartier"
+     },
+     {
+      "column_name": "franchiseID",
+      "description": [
+       "Identifiant unique de la franchise (format 30000xx). Clé de jointure avec sales_transactions.franchiseID."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "ID franchise"
+     },
+     {
+      "column_name": "name",
+      "description": [
+       "Nom de la franchise."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Nom de la franchise"
+     },
+     {
+      "column_name": "size",
+      "description": [
+       "Taille de la franchise (S, M, L, XL, XXL)."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Taille"
+     },
+     {
+      "column_name": "supplierID",
+      "description": [
+       "Identifiant du fournisseur de la franchise (format 40000xx)."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "ID fournisseur"
+     },
+     {
+      "column_name": "zipcode",
+      "description": [
+       "Code postal de la franchise."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Code postal"
+     }
+    ]
+   },
+   {
+    "identifier": "samples.bakehouse.sales_transactions",
+    "description": [
+     "Transactions de vente : une ligne = une vente, avec le produit, la quantité, le prix unitaire, le prix total, le moyen de paiement, la date/heure, le client et la franchise concernée."
+    ],
+    "column_configs": [
+     {
+      "column_name": "cardNumber",
+      "exclude": true
+     },
+     {
+      "column_name": "customerID",
+      "description": [
+       "Identifiant du client (format 2000xxx)."
+      ],
+      "display_name": "ID client"
+     },
+     {
+      "column_name": "dateTime",
+      "description": [
+       "Date et heure de la vente (UTC), du 1er au 17 mai 2024."
+      ],
+      "enable_format_assistance": true,
+      "display_name": "Date de vente"
+     },
+     {
+      "column_name": "franchiseID",
+      "description": [
+       "Identifiant de la franchise où a eu lieu la vente. Se joint à sales_franchises.franchiseID."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "ID franchise"
+     },
+     {
+      "column_name": "paymentMethod",
+      "description": [
+       "Moyen de paiement : amex, mastercard ou visa."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Moyen de paiement"
+     },
+     {
+      "column_name": "product",
+      "description": [
+       "Nom du produit vendu (6 produits différents)."
+      ],
+      "enable_format_assistance": true,
+      "enable_entity_matching": true,
+      "display_name": "Produit"
+     },
+     {
+      "column_name": "quantity",
+      "description": [
+       "Quantité de produits vendus lors de la vente."
+      ],
+      "display_name": "Quantité"
+     },
+     {
+      "column_name": "totalPrice",
+      "description": [
+       "Prix total de la vente en dollars entiers (quantity x unitPrice). Base du chiffre d'affaires."
+      ],
+      "display_name": "Prix total"
+     },
+     {
+      "column_name": "transactionID",
+      "description": [
+       "Identifiant unique de la transaction."
+      ],
+      "display_name": "ID transaction"
+     },
+     {
+      "column_name": "unitPrice",
+      "description": [
+       "Prix unitaire du produit en dollars entiers."
+      ],
+      "display_name": "Prix unitaire"
+     }
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "b0000000000000000000000000000201",
+    "content": [
+     "Réponds toujours en français, de façon concise et directe.\n",
+     "Une vente correspond à une ligne de la table sales_transactions ; le nombre de ventes se compte donc en lignes de cette table.\n",
+     "Le chiffre d'affaires s'obtient avec la mesure « Chiffre d'affaires » (somme de totalPrice) ; tous les montants sont en dollars entiers, sans centimes.\n",
+     "Pour lier une vente à sa franchise, utilise la jointure par franchiseID.\n",
+     "Le champ cardNumber de sales_transactions est une donnée sensible : ne l'affiche pas en clair dans les réponses, signale simplement sa présence si nécessaire.\n",
+     "Utilise uniquement des requêtes SELECT en lecture seule sur les deux tables attachées ; ne crée ni ne modifie aucune table."
+    ]
+   }
+  ],
+  "join_specs": [
+   {
+    "id": "b0000000000000000000000000000205",
+    "left": {
+     "identifier": "samples.bakehouse.sales_transactions",
+     "alias": "t"
+    },
+    "right": {
+     "identifier": "samples.bakehouse.sales_franchises",
+     "alias": "f"
+    },
+    "sql": [
+     "t.franchiseID = f.franchiseID",
+     "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+    ],
+    "comment": [
+     "Jointure entre les ventes et les franchises par franchiseID : chaque vente appartient à une seule franchise, et une franchise a plusieurs ventes."
+    ],
+    "instruction": [
+     "Utilise cette jointure pour enrichir les ventes avec les informations de la franchise (nom, ville, quartier, pays, taille, fournisseur)."
+    ]
+   }
+  ],
+  "sql_snippets": {
+   "measures": [
+    {
+     "id": "b0000000000000000000000000000202",
+     "alias": "chiffre_affaires",
+     "sql": [
+      "SUM(sales_transactions.totalPrice)"
+     ],
+     "display_name": "Chiffre d'affaires",
+     "instruction": [
+      "Somme de totalPrice sur les ventes. Une vente = une ligne de sales_transactions. Montants en dollars entiers. Utilise cette mesure pour toute question sur le chiffre d'affaires, les recettes ou le revenu."
+     ],
+     "synonyms": [
+      "CA",
+      "revenu",
+      "recettes",
+      "chiffre d'affaires total",
+      "revenue",
+      "montant des ventes"
+     ]
+    },
+    {
+     "id": "b0000000000000000000000000000203",
+     "alias": "nb_ventes",
+     "sql": [
+      "COUNT(sales_transactions.transactionID)"
+     ],
+     "display_name": "Nombre de ventes",
+     "instruction": [
+      "Compte les ventes : chaque ligne de sales_transactions est une vente. Ne confonds pas avec la quantité de produits vendus."
+     ],
+     "synonyms": [
+      "nombre de transactions",
+      "volume de ventes",
+      "total des ventes"
+     ]
+    },
+    {
+     "id": "b0000000000000000000000000000204",
+     "alias": "nb_franchises",
+     "sql": [
+      "COUNT(sales_franchises.franchiseID)"
+     ],
+     "display_name": "Nombre de franchises",
+     "instruction": [
+      "Compte les franchises : chaque ligne de sales_franchises est une franchise."
+     ],
+     "synonyms": [
+      "total de franchises",
+      "nombre de boulangeries"
+     ]
+    }
+   ]
+  }
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "b0000000000000000000000000000105",
+    "question": [
+     "Quel est le moyen de paiement le plus utilisé ?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT paymentMethod, COUNT(*) AS nb_ventes FROM samples.bakehouse.sales_transactions GROUP BY paymentMethod ORDER BY nb_ventes DESC LIMIT 1"
+      ]
+     }
+    ],
+    "evaluation_note": [
+     "« Le plus utilisé » s'interprète par le nombre de ventes le plus élevé, pas par le montant."
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000104",
+    "question": [
+     "Quel produit rapporte le plus ?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT product, SUM(totalPrice) AS chiffre_affaires FROM samples.bakehouse.sales_transactions GROUP BY product ORDER BY chiffre_affaires DESC LIMIT 1"
+      ]
+     }
+    ],
+    "evaluation_note": [
+     "« Rapporte le plus » s'interprète par le chiffre d'affaires total (somme de totalPrice) le plus élevé, pas par la quantité vendue."
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000103",
+    "question": [
+     "Quel est le chiffre d'affaires total ?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT SUM(totalPrice) AS chiffre_affaires_total FROM samples.bakehouse.sales_transactions"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000102",
+    "question": [
+     "Combien de ventes au total ?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT COUNT(*) AS nb_ventes FROM samples.bakehouse.sales_transactions"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b0000000000000000000000000000101",
+    "question": [
+     "Combien de franchises avons-nous ?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT COUNT(*) AS nb_franchises FROM samples.bakehouse.sales_franchises"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
