@@ -9,7 +9,7 @@ import json
 import os
 import re
 import threading
-from datetime import timedelta
+import time
 from functools import cache
 from importlib import resources
 
@@ -23,8 +23,17 @@ from agent_factory.registre import nom_sur
 
 OUTIL = "demander_a_genie"
 LIGNES_MAX = 20
+ATTENTE_MAX = 240  # secondes
 _ESPACES = "AGENT_FACTORY_GENIE"  # {"agent": "identifiant"}, rempli par le job de contrôle
 _file = threading.Semaphore(2)  # Genie accepte peu de questions à la fois
+
+
+def _api(methode: str, chemin: str, corps: dict | None = None) -> dict:
+    """Appelle l'API Genie directement : le calcul serverless fournit un SDK trop ancien pour créer un agent."""
+    from databricks.sdk import WorkspaceClient
+
+    options = {} if corps is None else {"body": corps}
+    return WorkspaceClient().api_client.do(methode, f"/api/2.0/genie/spaces{chemin}", **options)
 
 
 # --- Configuration ------------------------------------------------------------------------------
@@ -72,7 +81,7 @@ def deployer(agent: str, catalogue: str) -> str:
         f"SELECT espace FROM {registre} WHERE agent = :agent ORDER BY date DESC LIMIT 1", args={"agent": agent}
     ).collect()
 
-    client, entrepot = client_et_entrepot()
+    _, entrepot = client_et_entrepot()
     contenu = instantane(agent)
     reglages = {
         "serialized_space": json.dumps(contenu, ensure_ascii=False),
@@ -83,10 +92,10 @@ def deployer(agent: str, catalogue: str) -> str:
     espace = None
     if connus:
         try:
-            espace = client.genie.update_space(connus[0]["espace"], **reglages).space_id
+            espace = _api("PATCH", f"/{connus[0]['espace']}", reglages)["space_id"]
         except (NotFound, PermissionDenied):
             print(f"Copie Genie de {agent} introuvable : elle est recréée", flush=True)
-    espace = espace or client.genie.create_space(**reglages).space_id
+    espace = espace or _api("POST", "", reglages)["space_id"]
     spark.sql(
         f"INSERT INTO {registre} VALUES (current_timestamp(), :agent, :espace, :empreinte)",
         args={"agent": agent, "espace": espace, "empreinte": empreinte(contenu)},
@@ -154,29 +163,39 @@ def _tableau(question: str, lignes: list[list]) -> dict | None:
     return None
 
 
-def _interroger(agent: str, question: str) -> dict:
-    from databricks.sdk import WorkspaceClient
+def _poser(espace: str, question: str) -> tuple[str, dict]:
+    """Pose une question et attend la fin. Renvoie l'adresse du message et son contenu."""
+    recu = avec_reprises(
+        lambda: _api("POST", f"/{espace}/start-conversation", {"content": question}), essais=5, attente=15
+    )
+    adresse = f"/{espace}/conversations/{recu['conversation_id']}/messages/{recu['message_id']}"
+    limite, pause = time.monotonic() + ATTENTE_MAX, 1.0
+    while time.monotonic() < limite:
+        message = avec_reprises(lambda: _api("GET", adresse))
+        if message["status"] == "COMPLETED":
+            return adresse, message
+        if message["status"] in ("FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED"):
+            raise RuntimeError(f"Genie n'a pas répondu : {message['status']} {message.get('error', '')}")
+        time.sleep(pause)
+        pause = min(pause * 1.5, 8)
+    raise TimeoutError("Genie n'a pas répondu à temps")
 
-    client, espace = WorkspaceClient(), _espace(agent)
+
+def _interroger(agent: str, question: str) -> dict:
+    espace = _espace(agent)
     with _file:
-        message = avec_reprises(
-            lambda: client.genie.start_conversation_and_wait(espace, question, timeout=timedelta(minutes=4)),
-            essais=5,
-            attente=15,
-        )
+        adresse, message = _poser(espace, question)
     textes, colonnes, lignes = [], [], []
-    for piece in message.attachments or []:
-        if piece.text and piece.text.content:
-            textes.append(piece.text.content)
-        if piece.query and piece.query.query:
-            if not requete_permise(piece.query.query, tables(instantane(agent))):
+    for piece in message.get("attachments") or []:
+        textes.append((piece.get("text") or {}).get("content", ""))
+        requete = piece.get("query") or {}
+        if requete.get("query"):
+            if not requete_permise(requete["query"], tables(instantane(agent))):
                 return {"statut": "refus", "message": "Genie a proposé une requête non permise."}
-            textes.append(piece.query.description or "")
-            retour = client.genie.get_message_attachment_query_result(
-                espace, message.conversation_id, message.message_id, piece.attachment_id
-            ).statement_response
-            colonnes = [c.name for c in retour.manifest.schema.columns or []]
-            donnees = (retour.result.data_array if retour.result else None) or []
+            textes.append(requete.get("description", ""))
+            retour = _api("GET", f"{adresse}/attachments/{piece['attachment_id']}/query-result")["statement_response"]
+            colonnes = [c["name"] for c in retour["manifest"]["schema"].get("columns", [])]
+            donnees = (retour.get("result") or {}).get("data_array") or []
             lignes = [[_cellule(v) for v in ligne] for ligne in donnees[:LIGNES_MAX]]
     return {
         "statut": "ok",

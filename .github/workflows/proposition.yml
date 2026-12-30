@@ -69,6 +69,11 @@ jobs:
         run: |
           databricks workspace export-dir \
             "/Workspace/Users/$DATABRICKS_CLIENT_ID/.bundle/agent-factory/test/dossiers/$SHA" "$RUNNER_TEMP/dossier" || true
+          # Un agent bloqué a un rapport. Sans rapport, c'est la chaîne qui est en panne : la proposition reste en attente.
+          if [ ! -f "$RUNNER_TEMP/dossier/$NOM.json" ]; then
+            echo "::error::Le contrôle n'a pas abouti. Aucune pull request ouverte, la proposition reste en attente."
+            exit 1
+          fi
           python scripts/resumer_controle.py "$RUNNER_TEMP/dossier/$NOM.json" >> "$RUNNER_TEMP/description.md"
           git push -u origin "proposition/$NOM-$VERSION"
           BROUILLON=""; if [ "$CONTROLE" != "success" ]; then BROUILLON="--draft"; fi
