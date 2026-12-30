@@ -25,6 +25,8 @@ from serveur.usage import Usage
 
 RACINE = Path(__file__).resolve().parent.parent
 INTERFACE = RACINE / "interface"
+# Le navigateur vérifie chaque fichier : sans cela, il mélange l'ancienne et la nouvelle version après une livraison.
+TOUJOURS_VERIFIER = {"Cache-Control": "no-cache"}
 DOSSIERS = RACINE / "dossiers"
 LONGUEUR_MAX = 2000
 ORDRE = ("service_client", "rh", "analyste", "conformite")
@@ -103,7 +105,7 @@ app.invoke(invoquer)
 
 @app.get("/", include_in_schema=False)
 def accueil() -> FileResponse:
-    return FileResponse(INTERFACE / "index.html")
+    return FileResponse(INTERFACE / "index.html", headers=TOUJOURS_VERIFIER)
 
 
 @app.get("/api/agents", include_in_schema=False)
@@ -174,7 +176,14 @@ def deposer_proposition(demande: dict, requete: Request) -> JSONResponse:
     return JSONResponse({"id": numero, "nom": p.nom}, status_code=201)
 
 
-app.mount("/interface", StaticFiles(directory=INTERFACE), name="interface")
+class Interface(StaticFiles):
+    def file_response(self, *args, **kwargs):
+        reponse = super().file_response(*args, **kwargs)
+        reponse.headers.update(TOUJOURS_VERIFIER)
+        return reponse
+
+
+app.mount("/interface", Interface(directory=INTERFACE), name="interface")
 
 
 def main() -> None:

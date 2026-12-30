@@ -43,7 +43,8 @@ def agent_propose(tmp_path, monkeypatch):
     """Installe le dossier généré dans un faux paquet, comme le fera GitHub dans le vrai."""
     import agents_metier
 
-    p = _proposition()
+    # Un nom réservé aux tests : « ventes_boulangerie » peut exister pour de vrai dans le dépôt.
+    p = _proposition(titre="Agent réservé aux tests")
     dossier = tmp_path / p.nom
     dossier.mkdir()
     for nom, texte in generer(p, CONFIGURATION, SENSIBLES, "1.0.0").items():
@@ -52,7 +53,6 @@ def agent_propose(tmp_path, monkeypatch):
     chaine_simulation = __import__("agent_factory.simulation", fromlist=["x"])
     regles = fiche.lire_yaml(p.nom, "simulation.yml")
     monkeypatch.setattr(chaine_simulation, "_regles_simulation", lambda: regles)
-    monkeypatch.setenv("AGENT_FACTORY_SIMULE", "1")
     genie.instantane.cache_clear()
     return p.nom
 

@@ -128,3 +128,8 @@ def test_proposition_refusee(client, champs, fautif):
     reponse = client.post("/api/propositions", json={**PROPOSITION, **champs})
     assert reponse.status_code == 422
     assert reponse.json()["erreurs"][0]["champ"].startswith(fautif)
+
+
+@pytest.mark.parametrize("adresse", ["/", "/interface/portail.js", "/interface/style.css"])
+def test_navigateur_ne_garde_pas_une_ancienne_version(client, adresse):
+    assert client.get(adresse).headers["cache-control"] == "no-cache"
